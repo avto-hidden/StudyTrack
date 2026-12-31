@@ -18,6 +18,19 @@ def init_db():
                 overall REAL NOT NULL
             )
         """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS settings (
+                id INTEGER PRIMARY KEY,
+                target REAL NOT NULL
+            )
+        """)
+
+        conn.execute("""
+            INSERT OR IGNORE INTO settings (id, target)
+            VALUES (1, 8.0)
+        """)
+
         conn.commit()
 
 
@@ -37,3 +50,21 @@ def get_results():
         return conn.execute("""
             SELECT * FROM results ORDER BY id DESC
         """).fetchall()
+
+
+def get_target():
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        result = conn.execute("""
+            SELECT target FROM settings WHERE id = 1
+        """).fetchone()
+
+        return result[0]
+
+
+def save_target(target):
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        conn.execute("""
+            UPDATE settings SET target = ? WHERE id = 1
+        """, (target,))
+
+        conn.commit()

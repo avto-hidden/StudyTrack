@@ -196,3 +196,23 @@ th {
         grid-template-columns: 1fr;
     }
 }
+.target-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.target-form input {
+    width: 80px;
+}
+
+.target-form button {
+    width: auto;
+    margin: 0;
+    background: #2563eb;
+}
+
+.success {
+    color: #4ade80;
+    font-weight: bold;
+}

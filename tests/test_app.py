@@ -48,3 +48,22 @@ class StudyTrackTests(unittest.TestCase):
         })
 
         self.assertEqual(len(database.get_results()), 0)
+
+    def test_default_target(self):
+        self.assertEqual(database.get_target(), 8.0)
+
+    def test_update_target(self):
+        response = self.client.post("/target", data={
+            "target": "7.5"
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(database.get_target(), 7.5)
+
+    def test_invalid_target(self):
+        response = self.client.post("/target", data={
+            "target": "10"
+        })
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(database.get_target(), 8.0)
