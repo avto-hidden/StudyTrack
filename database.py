@@ -1,12 +1,17 @@
 import sqlite3
+
 from pathlib import Path
 from contextlib import closing
+
 
 DB_PATH = Path(__file__).resolve().parent / "studytrack.db"
 
 
 def init_db():
     with closing(sqlite3.connect(DB_PATH)) as conn:
+
+        conn.execute("BEGIN IMMEDIATE")
+
         conn.execute("""
             CREATE TABLE IF NOT EXISTS results (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,8 +20,25 @@ def init_db():
                 reading REAL NOT NULL,
                 writing REAL NOT NULL,
                 speaking REAL NOT NULL,
-                overall REAL NOT NULL
+                overall REAL NOT NULL,
+                user_id INTEGER NOT NULL DEFAULT 0
             )
+        """)
+
+        columns = {
+            row[1]
+            for row in conn.execute("PRAGMA table_info(results)")
+        }
+
+        if "user_id" not in columns:
+            conn.execute("""
+                ALTER TABLE results
+                ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0
+            """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_results_user
+            ON results(user_id, id)
         """)
 
         conn.execute("""
@@ -31,69 +53,116 @@ def init_db():
             VALUES (1, 8.0)
         """)
 
-        conn.commit()
-
-
-def save_result(scores, overall):
-    with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute("""
-            INSERT INTO results
-            (listening, reading, writing, speaking, overall)
-            VALUES (?, ?, ?, ?, ?)
-        """, (*scores, overall))
+            CREATE TABLE IF NOT EXISTS user_targets (
+                user_id INTEGER PRIMARY KEY CHECK(user_id > 0),
+                target REAL NOT NULL
+            )
+        """)
 
         conn.commit()
 
 
-def get_results():
+def save_result(scores, overall, user_id=0):
     with closing(sqlite3.connect(DB_PATH)) as conn:
+
+        cursor = conn.execute("""
+            INSERT INTO results (
+                listening,
+                reading,
+                writing,
+                speaking,
+                overall,
+                user_id
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (*scores, overall, user_id))
+
+        conn.commit()
+
+        return cursor.lastrowid
+
+
+def get_results(user_id=0):
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+
         conn.row_factory = sqlite3.Row
 
         return conn.execute("""
-            SELECT * FROM results ORDER BY id DESC
-        """).fetchall()
+            SELECT *
+            FROM results
+            WHERE user_id = ?
+            ORDER BY id DESC
+        """, (user_id,)).fetchall()
 
 
-def get_target():
+def get_target(user_id=0):
     with closing(sqlite3.connect(DB_PATH)) as conn:
-        result = conn.execute("""
-            SELECT target FROM settings WHERE id = 1
-        """).fetchone()
 
-        return result[0]
+        if user_id == 0:
+            row = conn.execute("""
+                SELECT target FROM settings
+                WHERE id = 1
+            """).fetchone()
+
+        else:
+            row = conn.execute("""
+                SELECT target FROM user_targets
+                WHERE user_id = ?
+            """, (user_id,)).fetchone()
+
+        return row[0] if row else 8.0
 
 
-def save_target(target):
+def save_target(target, user_id=0):
     with closing(sqlite3.connect(DB_PATH)) as conn:
-        conn.execute("""
-            UPDATE settings SET target = ? WHERE id = 1
-        """, (target,))
+
+        if user_id == 0:
+            conn.execute("""
+                UPDATE settings
+                SET target = ?
+                WHERE id = 1
+            """, (target,))
+
+        else:
+            conn.execute("""
+                INSERT INTO user_targets (user_id, target)
+                VALUES (?, ?)
+                ON CONFLICT(user_id)
+                DO UPDATE SET target = excluded.target
+            """, (user_id, target))
 
         conn.commit()
 
 
-def delete_result(result_id):
+def delete_result(result_id, user_id=0):
     with closing(sqlite3.connect(DB_PATH)) as conn:
+
         cursor = conn.execute("""
-            DELETE FROM results WHERE id = ?
-        """, (result_id,))
+            DELETE FROM results
+            WHERE id = ? AND user_id = ?
+        """, (result_id, user_id))
 
         conn.commit()
 
         return cursor.rowcount > 0
 
 
-def get_result(result_id):
+def get_result(result_id, user_id=0):
     with closing(sqlite3.connect(DB_PATH)) as conn:
+
         conn.row_factory = sqlite3.Row
 
         return conn.execute("""
-            SELECT * FROM results WHERE id = ?
-        """, (result_id,)).fetchone()
+            SELECT *
+            FROM results
+            WHERE id = ? AND user_id = ?
+        """, (result_id, user_id)).fetchone()
 
 
-def update_result(result_id, scores, overall):
+def update_result(result_id, scores, overall, user_id=0):
     with closing(sqlite3.connect(DB_PATH)) as conn:
+
         cursor = conn.execute("""
             UPDATE results
             SET listening = ?,
@@ -101,8 +170,8 @@ def update_result(result_id, scores, overall):
                 writing = ?,
                 speaking = ?,
                 overall = ?
-            WHERE id = ?
-        """, (*scores, overall, result_id))
+            WHERE id = ? AND user_id = ?
+        """, (*scores, overall, result_id, user_id))
 
         conn.commit()
 
