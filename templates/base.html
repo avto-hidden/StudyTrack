@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}StudyTrack{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    {% block scripts %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <aside class="sidebar">
+
+            <a class="sidebar-brand" href="{{ url_for('home') }}">
+                StudyTrack
+            </a>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('home') }}"
+                   class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('results_page') }}"
+                   class="nav-link {% if request.endpoint in ['results_page', 'edit_result'] %}active{% endif %}">
+                    Results
+                </a>
+
+                <a href="{{ url_for('analytics_page') }}"
+                   class="nav-link {% if request.endpoint == 'analytics_page' %}active{% endif %}">
+                    Analytics
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <main class="dashboard">
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+</body>
+</html>

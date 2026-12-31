@@ -1,239 +1,142 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+{% extends "base.html" %}
 
-    <title>StudyTrack Dashboard</title>
+{% block title %}Dashboard | StudyTrack{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+{% block scripts %}
 
-    <script defer
-            src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js">
-    </script>
+<script defer
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js">
+</script>
 
-    <script defer
-            src="{{ url_for('static', filename='progress.js') }}">
-    </script>
-</head>
+<script defer
+        src="{{ url_for('static', filename='progress.js') }}">
+</script>
 
-<body>
+{% endblock %}
 
-    <header class="topbar">
-        <div class="brand">StudyTrack</div>
-        <span>IELTS Dashboard</span>
-    </header>
 
-    <main class="dashboard">
+{% block content %}
 
-        <section class="intro">
-            <h1>Progress Dashboard</h1>
-            <p>Track your IELTS practice results.</p>
-        </section>
+<section class="intro">
+    <h1>Dashboard</h1>
+    <p>Track your IELTS progress.</p>
 
-        <section class="score-grid">
-            {% for skill in skills %}
-                <article class="score-card">
+    <a href="{{ url_for('results_page') }}"
+       class="primary-link">
+        + Add Practice Result
+    </a>
+</section>
 
-                    <span>{{ skill }}</span>
+<section class="score-grid">
 
-                    <strong>
-                        {% if results %}
-                            {{ "%.1f"|format(results[0][skill|lower]) }}
-                        {% else %}
-                            —
-                        {% endif %}
-                    </strong>
+    {% for skill in skills %}
 
-                </article>
-            {% endfor %}
-        </section>
+        <article class="score-card">
+            <span>{{ skill }}</span>
 
-        <section class="panel overview">
-
-            <div>
-                <p>Latest Overall</p>
-
-                <strong>
-                    {% if results %}
-                        {{ "%.1f"|format(results[0].overall) }}
-                    {% else %}
-                        —
-                    {% endif %}
-                </strong>
-            </div>
-
-            <div>
-                <p>Target Band</p>
-
-                <strong>{{ "%.1f"|format(target) }}</strong>
-
-                {% if remaining is not none %}
-                    {% if remaining == 0 %}
-                        <p class="success">Target achieved!</p>
-                    {% else %}
-                        <p>
-                            {{ "%.1f"|format(remaining) }} bands to target
-                        </p>
-                    {% endif %}
-                {% endif %}
-
-                <form action="{{ url_for('update_target') }}"
-                      method="POST"
-                      class="target-form">
-
-                    <input type="number"
-                           name="target"
-                           min="1"
-                           max="9"
-                           step="0.5"
-                           value="{{ target }}"
-                           aria-label="Target band"
-                           required>
-
-                    <button type="submit">Update</button>
-
-                </form>
-
-                {% if target_error %}
-                    <p class="error">{{ target_error }}</p>
-                {% endif %}
-            </div>
-
-            <div>
-                <p>Practice Sessions</p>
-                <strong>{{ results|length }}</strong>
-            </div>
-
-        </section>
-
-        <div class="content-grid">
-
-            <section class="panel">
-                <h2>Add Result</h2>
-
-                <form method="POST">
-
-                    {% for skill in skills %}
-
-                        <label for="{{ skill }}">
-                            {{ skill }}
-                        </label>
-
-                        <input id="{{ skill }}"
-                               name="{{ skill }}"
-                               type="number"
-                               min="0"
-                               max="9"
-                               step="0.5"
-                               required>
-
-                    {% endfor %}
-
-                    <button type="submit">Save Result</button>
-
-                </form>
-
-                {% if error %}
-                    <p class="error">{{ error }}</p>
-                {% endif %}
-
-            </section>
-
-            <section class="panel">
-
-                <h2>Progress</h2>
-                <p>Last 10 practice sessions</p>
-
+            <strong>
                 {% if results %}
-
-                    <div class="chart-container">
-                        <canvas id="progressChart"></canvas>
-                    </div>
-
-                    <div id="chart-data" hidden>
-    {{ chart_data | tojson }}
-</div>
-
-                    <p id="chart-error" class="error" hidden>
-                        Unable to load the chart library.
-                    </p>
-
+                    {{ "%.1f"|format(results[0][skill|lower]) }}
                 {% else %}
-
-                    <p>No results yet. Add your first practice result.</p>
-
+                    —
                 {% endif %}
+            </strong>
+        </article>
 
-            </section>
+    {% endfor %}
 
+</section>
+
+<section class="panel overview">
+
+    <div>
+
+        <p>Latest Overall</p>
+
+        <strong>
+            {% if results %}
+                {{ "%.1f"|format(results[0].overall) }}
+            {% else %}
+                —
+            {% endif %}
+        </strong>
+
+    </div>
+
+    <div>
+
+        <p>Target Band</p>
+
+        <strong>{{ "%.1f"|format(target) }}</strong>
+
+        {% if remaining is not none %}
+            {% if remaining == 0 %}
+                <p class="success">Target achieved!</p>
+            {% else %}
+                <p>{{ "%.1f"|format(remaining) }} bands to target</p>
+            {% endif %}
+        {% endif %}
+
+        <form action="{{ url_for('update_target') }}"
+              method="POST"
+              class="target-form">
+
+            <input type="number"
+                   name="target"
+                   min="1"
+                   max="9"
+                   step="0.5"
+                   value="{{ target }}"
+                   aria-label="Target band"
+                   required>
+
+            <button type="submit">Update</button>
+
+        </form>
+
+        {% if target_error %}
+            <p class="error">{{ target_error }}</p>
+        {% endif %}
+
+    </div>
+
+    <div>
+        <p>Practice Sessions</p>
+        <strong>{{ results|length }}</strong>
+    </div>
+
+</section>
+
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
+
+<section class="panel chart-panel">
+
+    <h2>Progress</h2>
+
+    <p>Last 10 practice sessions</p>
+
+    {% if results %}
+
+        <div class="chart-container">
+            <canvas id="progressChart"></canvas>
         </div>
-        {% include "analytics.html" %}
-        <section class="panel history">
 
-            <h2>Results History</h2>
+        <div id="chart-data" hidden>
+            {{ chart_data | tojson }}
+        </div>
 
-            <div class="table-wrap">
+        <p id="chart-error" class="error" hidden>
+            Unable to load the chart library.
+        </p>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date (UTC)</th>
-                            <th>Listening</th>
-                            <th>Reading</th>
-                            <th>Writing</th>
-                            <th>Speaking</th>
-                            <th>Overall</th>
-<th>Actions</th>
-                        </tr>
-                    </thead>
+    {% else %}
 
-                    <tbody>
+        <p>No results yet.</p>
 
-                        {% for result in results %}
-                            <tr>
-                                <td>{{ result.date }}</td>
-                                <td>{{ result.listening }}</td>
-                                <td>{{ result.reading }}</td>
-                                <td>{{ result.writing }}</td>
-                                <td>{{ result.speaking }}</td>
+    {% endif %}
 
-                                <td class="highlight">
-    {{ "%.1f"|format(result.overall) }}
-</td>
+</section>
 
-<td>
-    <a class="edit-link"
-   href="{{ url_for('edit_result', result_id=result.id) }}">
-    Edit
-</a>
-    <form class="delete-form"
-          method="POST"
-          action="{{ url_for('remove_result', result_id=result.id) }}"
-          onsubmit="return confirm('Delete this practice result?');">
-
-        <button type="submit" class="delete-button">
-            Delete
-        </button>
-
-    </form>
-</td>
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td colspan="7">No results yet.</td>
-                            </tr>
-                        {% endfor %}
-
-                    </tbody>
-                </table>
-
-            </div>
-
-        </section>
-
-    </main>
-
-</body>
-</html>
+{% endblock %}

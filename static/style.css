@@ -299,3 +299,119 @@ th {
 .cancel-link:hover {
     color: white;
 }
+.app-shell {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: #111c2e;
+    border-right: 1px solid #29394f;
+    padding: 28px 18px;
+    overflow-y: auto;
+}
+
+.sidebar-brand {
+    display: block;
+    color: #60a5fa;
+    font-size: 26px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 40px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-link {
+    display: block;
+    padding: 14px 16px;
+    color: #a5b4c8;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+}
+
+.nav-link:hover {
+    background: #29394f;
+    color: white;
+}
+
+.nav-link.active {
+    background: #2563eb;
+    color: white;
+}
+
+.dashboard {
+    width: 100%;
+    min-width: 0;
+}
+
+.primary-link {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+    margin-top: 8px;
+}
+
+.primary-link:hover {
+    background: #1d4ed8;
+}
+
+.chart-panel {
+    margin-top: 20px;
+}
+
+.result-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 800px) {
+    .app-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #29394f;
+    }
+
+    .sidebar-brand {
+        margin-bottom: 16px;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .overview {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .result-form-grid {
+        grid-template-columns: 1fr;
+    }
+}

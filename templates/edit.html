@@ -1,64 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+{% extends "base.html" %}
 
-    <title>Edit Result | StudyTrack</title>
+{% block title %}Edit Result | StudyTrack{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% block content %}
 
-<body>
+<section class="panel edit-panel">
 
-    <header class="topbar">
-        <div class="brand">StudyTrack</div>
-        <span>Edit Result</span>
-    </header>
+    <h1>Edit Result</h1>
 
-    <main class="dashboard">
+    <p>Update your practice scores.</p>
 
-        <section class="panel edit-panel">
+    <form method="POST">
 
-            <h1>Edit Result</h1>
+        {% for skill in skills %}
 
-            <p>Update your practice scores.</p>
+            <label for="{{ skill }}">{{ skill }}</label>
 
-            <form method="POST">
+            <input id="{{ skill }}"
+                   name="{{ skill }}"
+                   type="number"
+                   min="0"
+                   max="9"
+                   step="0.5"
+                   value="{{ values[skill] }}"
+                   required>
 
-                {% for skill in skills %}
+        {% endfor %}
 
-                    <label for="{{ skill }}">{{ skill }}</label>
+        <button type="submit">
+            Save Changes
+        </button>
 
-                    <input id="{{ skill }}"
-                           name="{{ skill }}"
-                           type="number"
-                           min="0"
-                           max="9"
-                           step="0.5"
-                           value="{{ values[skill] }}"
-                           required>
+    </form>
 
-                {% endfor %}
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
 
-                <button type="submit">
-                    Save Changes
-                </button>
+    <a href="{{ url_for('results_page') }}"
+       class="cancel-link">
+        Cancel
+    </a>
 
-            </form>
+</section>
 
-            {% if error %}
-                <p class="error">{{ error }}</p>
-            {% endif %}
-
-            <a href="{{ url_for('home') }}" class="cancel-link">
-                Cancel
-            </a>
-
-        </section>
-
-    </main>
-
-</body>
-</html>
+{% endblock %}

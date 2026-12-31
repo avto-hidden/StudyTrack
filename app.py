@@ -73,7 +73,6 @@ def dashboard(error=None, target_error=None):
         remaining=remaining,
         target_error=target_error,
         error=error,
-        analytics=analyze_results(results),
         chart_data=chart_data
     )
 
@@ -84,7 +83,6 @@ def home():
         try:
             scores, overall = read_scores(request.form)
             save_result(scores, overall)
-
             return redirect(url_for("home"))
 
         except (ValueError, KeyError):
@@ -93,6 +91,36 @@ def home():
             )
 
     return dashboard()
+
+
+@app.route("/results", methods=["GET", "POST"])
+def results_page():
+    error = None
+
+    if request.method == "POST":
+        try:
+            scores, overall = read_scores(request.form)
+            save_result(scores, overall)
+
+            return redirect(url_for("results_page"))
+
+        except (ValueError, KeyError):
+            error = "Enter valid scores from 0 to 9."
+
+    return render_template(
+        "results.html",
+        skills=SKILLS,
+        results=get_results(),
+        error=error
+    )
+
+
+@app.route("/analytics")
+def analytics_page():
+    return render_template(
+        "analytics_page.html",
+        analytics=analyze_results(get_results())
+    )
 
 
 @app.route("/target", methods=["POST"])
@@ -118,7 +146,7 @@ def remove_result(result_id):
     if not delete_result(result_id):
         abort(404)
 
-    return redirect(url_for("home"))
+    return redirect(url_for("results_page"))
 
 
 @app.route("/results/<int:result_id>/edit", methods=["GET", "POST"])
@@ -143,7 +171,7 @@ def edit_result(result_id):
             if not update_result(result_id, scores, overall):
                 abort(404)
 
-            return redirect(url_for("home"))
+            return redirect(url_for("results_page"))
 
         except (ValueError, KeyError):
             error = "Enter valid scores from 0 to 9."
