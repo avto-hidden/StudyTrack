@@ -1,4 +1,7 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import (
+    Flask, render_template, request,
+    redirect, url_for, abort
+)
 from math import floor
 from analytics import analyze_results
 
@@ -7,7 +10,10 @@ from database import (
     save_result,
     get_results,
     get_target,
-    save_target
+    save_target,
+    delete_result,
+    get_result,
+    update_result
 )
 
 app = Flask(__name__)
@@ -15,6 +21,21 @@ app = Flask(__name__)
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
 
 init_db()
+
+
+def read_scores(form):
+    scores = [float(form[skill]) for skill in SKILLS]
+
+    if any(
+        not 0 <= score <= 9 or score * 2 % 1 != 0
+        for score in scores
+    ):
+        raise ValueError
+
+    average = sum(scores) / 4
+    overall = floor(average * 2 + 0.5) / 2
+
+    return scores, overall
 
 
 def dashboard(error=None, target_error=None):
@@ -36,11 +57,8 @@ def dashboard(error=None, target_error=None):
     }
 
     for skill in [
-        "listening",
-        "reading",
-        "writing",
-        "speaking",
-        "overall"
+        "listening", "reading", "writing",
+        "speaking", "overall"
     ]:
         chart_data[skill] = [
             result[skill]
@@ -64,20 +82,7 @@ def dashboard(error=None, target_error=None):
 def home():
     if request.method == "POST":
         try:
-            scores = [
-                float(request.form[skill])
-                for skill in SKILLS
-            ]
-
-            if any(
-                not 0 <= s <= 9 or s * 2 % 1 != 0
-                for s in scores
-            ):
-                raise ValueError
-
-            average = sum(scores) / 4
-            overall = floor(average * 2 + 0.5) / 2
-
+            scores, overall = read_scores(request.form)
             save_result(scores, overall)
 
             return redirect(url_for("home"))
@@ -106,6 +111,56 @@ def update_target():
         ), 400
 
     return redirect(url_for("home"))
+
+
+@app.route("/results/<int:result_id>/delete", methods=["POST"])
+def remove_result(result_id):
+    if not delete_result(result_id):
+        abort(404)
+
+    return redirect(url_for("home"))
+
+
+@app.route("/results/<int:result_id>/edit", methods=["GET", "POST"])
+def edit_result(result_id):
+    result = get_result(result_id)
+
+    if result is None:
+        abort(404)
+
+    values = {
+        skill: result[skill.lower()]
+        for skill in SKILLS
+    }
+
+    error = None
+    status = 200
+
+    if request.method == "POST":
+        try:
+            scores, overall = read_scores(request.form)
+
+            if not update_result(result_id, scores, overall):
+                abort(404)
+
+            return redirect(url_for("home"))
+
+        except (ValueError, KeyError):
+            error = "Enter valid scores from 0 to 9."
+            status = 400
+
+            values = {
+                skill: request.form.get(skill, values[skill])
+                for skill in SKILLS
+            }
+
+    return render_template(
+        "edit.html",
+        result=result,
+        skills=SKILLS,
+        values=values,
+        error=error
+    ), status
 
 
 if __name__ == "__main__":

@@ -41,12 +41,14 @@ def save_result(scores, overall):
             (listening, reading, writing, speaking, overall)
             VALUES (?, ?, ?, ?, ?)
         """, (*scores, overall))
+
         conn.commit()
 
 
 def get_results():
     with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.row_factory = sqlite3.Row
+
         return conn.execute("""
             SELECT * FROM results ORDER BY id DESC
         """).fetchall()
@@ -68,3 +70,40 @@ def save_target(target):
         """, (target,))
 
         conn.commit()
+
+
+def delete_result(result_id):
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        cursor = conn.execute("""
+            DELETE FROM results WHERE id = ?
+        """, (result_id,))
+
+        conn.commit()
+
+        return cursor.rowcount > 0
+
+
+def get_result(result_id):
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        conn.row_factory = sqlite3.Row
+
+        return conn.execute("""
+            SELECT * FROM results WHERE id = ?
+        """, (result_id,)).fetchone()
+
+
+def update_result(result_id, scores, overall):
+    with closing(sqlite3.connect(DB_PATH)) as conn:
+        cursor = conn.execute("""
+            UPDATE results
+            SET listening = ?,
+                reading = ?,
+                writing = ?,
+                speaking = ?,
+                overall = ?
+            WHERE id = ?
+        """, (*scores, overall, result_id))
+
+        conn.commit()
+
+        return cursor.rowcount > 0

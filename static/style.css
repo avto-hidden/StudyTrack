@@ -246,3 +246,56 @@ th {
     line-height: 1.7;
     margin-bottom: 8px;
 }
+.delete-form {
+    margin: 0;
+}
+
+.delete-button {
+    width: auto;
+    margin: 0;
+    padding: 8px 14px;
+    background: #7f1d1d;
+    color: #fecaca;
+    border: 1px solid #991b1b;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.delete-button:hover {
+    background: #dc2626;
+    color: white;
+}
+.edit-panel {
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.edit-link {
+    display: inline-block;
+    padding: 8px 14px;
+    background: #1e40af;
+    color: #dbeafe;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.edit-link:hover {
+    background: #2563eb;
+}
+
+.delete-form {
+    display: inline-block;
+}
+
+.cancel-link {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.cancel-link:hover {
+    color: white;
+}
