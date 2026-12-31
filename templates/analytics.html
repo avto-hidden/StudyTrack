@@ -1,0 +1,77 @@
+<section class="panel analytics">
+
+    <h2>Smart Analytics</h2>
+
+    {% if analytics %}
+
+        <p>Based on your last {{ analytics.count }} practice sessions</p>
+
+        <div class="score-grid">
+
+            <article class="score-card">
+                <span>Strongest Skills</span>
+
+                <strong>
+                    {{ "%.2f"|format(analytics.strongest_score) }}
+                </strong>
+
+                <small>
+                    {{ analytics.strongest|join(", ") }}
+                </small>
+            </article>
+
+            <article class="score-card">
+                <span>Focus Areas</span>
+
+                {% if analytics.balanced %}
+                    <strong>Balanced</strong>
+                {% else %}
+                    <strong>
+                        {{ "%.2f"|format(analytics.weakest_score) }}
+                    </strong>
+
+                    <small>
+                        {{ analytics.weakest|join(", ") }}
+                    </small>
+                {% endif %}
+            </article>
+
+            <article class="score-card">
+                <span>Average Overall</span>
+
+                <strong>
+                    {{ "%.2f"|format(analytics.average_overall) }}
+                </strong>
+            </article>
+
+            <article class="score-card">
+                <span>Best Overall</span>
+
+                <strong>
+                    {{ "%.1f"|format(analytics.best_overall) }}
+                </strong>
+
+                <small>All practice sessions</small>
+            </article>
+
+        </div>
+
+        <div class="recommendations">
+
+            <h3>Study Recommendations</h3>
+
+            <ul>
+                {% for recommendation in analytics.recommendations%}
+                    <li>{{ recommendation }}</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+
+    {% else %}
+
+        <p>Add practice results to receive recommendations.</p>
+
+    {% endif %}
+
+</section>

@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for
 from math import floor
+from analytics import analyze_results
 
 from database import (
     init_db,
@@ -54,6 +55,7 @@ def dashboard(error=None, target_error=None):
         remaining=remaining,
         target_error=target_error,
         error=error,
+        analytics=analyze_results(results),
         chart_data=chart_data
     )
 

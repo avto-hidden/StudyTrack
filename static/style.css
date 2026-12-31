@@ -216,3 +216,33 @@ th {
     color: #4ade80;
     font-weight: bold;
 }
+.analytics {
+    margin-top: 20px;
+}
+
+.analytics .score-card {
+    background: #111c2e;
+}
+
+.analytics .score-card strong {
+    font-size: 26px;
+}
+
+.recommendations {
+    margin-top: 20px;
+    padding: 18px;
+    background: #111c2e;
+    border-left: 4px solid #60a5fa;
+    border-radius: 10px;
+}
+
+.recommendations h3 {
+    margin-top: 0;
+    color: #60a5fa;
+}
+
+.recommendations li {
+    color: #cbd5e1;
+    line-height: 1.7;
+    margin-bottom: 8px;
+}
