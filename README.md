@@ -1,4 +1,5 @@
 # StudyTrack
+[![StudyTrack Tests](https://github.com/avto-hidden/StudyTrack/actions/workflows/tests.yml/badge.svg)](https://github.com/avto-hidden/StudyTrack/actions/workflows/tests.yml)
 
 A Flask web application for tracking IELTS practice scores.
 
