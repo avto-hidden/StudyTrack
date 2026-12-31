@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StudyTrack</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="card">
+        <h1>StudyTrack</h1>
+        <p>IELTS Progress Tracker</p>
+
+        <form method="POST">
+            {% for skill in skills %}
+                <label for="{{ skill }}">{{ skill }}</label>
+                <input id="{{ skill }}" name="{{ skill }}"
+                       type="number" min="0" max="9"
+                       step="0.5" required>
+            {% endfor %}
+
+            <button type="submit">Save Result</button>
+        </form>
+
+        {% if error %}
+            <p>{{ error }}</p>
+        {% endif %}
+
+        <h2>Results History</h2>
+
+        {% for result in results %}
+            <section class="result">
+                <h3>Overall {{ "%.1f"|format(result.overall) }}</h3>
+                <p>Listening — {{ result.listening }}</p>
+                <p>Reading — {{ result.reading }}</p>
+                <p>Writing — {{ result.writing }}</p>
+                <p>Speaking — {{ result.speaking }}</p>
+                <small>{{ result.date }} UTC</small>
+            </section>
+        {% else %}
+            <p>No results yet.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>
