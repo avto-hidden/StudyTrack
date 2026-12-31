@@ -25,6 +25,27 @@ def dashboard(error=None, target_error=None):
     if results:
         remaining = max(0, target - results[0]["overall"])
 
+    recent = results[:10][::-1]
+
+    chart_data = {
+        "labels": [
+            f"Test {result['id']}"
+            for result in recent
+        ]
+    }
+
+    for skill in [
+        "listening",
+        "reading",
+        "writing",
+        "speaking",
+        "overall"
+    ]:
+        chart_data[skill] = [
+            result[skill]
+            for result in recent
+        ]
+
     return render_template(
         "index.html",
         skills=SKILLS,
@@ -32,7 +53,8 @@ def dashboard(error=None, target_error=None):
         target=target,
         remaining=remaining,
         target_error=target_error,
-        error=error
+        error=error,
+        chart_data=chart_data
     )
 
 

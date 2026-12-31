@@ -3,17 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>StudyTrack Dashboard</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <script defer
+            src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js">
+    </script>
+
+    <script defer
+            src="{{ url_for('static', filename='progress.js') }}">
+    </script>
 </head>
+
 <body>
+
     <header class="topbar">
         <div class="brand">StudyTrack</div>
         <span>IELTS Dashboard</span>
     </header>
 
     <main class="dashboard">
+
         <section class="intro">
             <h1>Progress Dashboard</h1>
             <p>Track your IELTS practice results.</p>
@@ -22,7 +35,9 @@
         <section class="score-grid">
             {% for skill in skills %}
                 <article class="score-card">
+
                     <span>{{ skill }}</span>
+
                     <strong>
                         {% if results %}
                             {{ "%.1f"|format(results[0][skill|lower]) }}
@@ -30,13 +45,16 @@
                             —
                         {% endif %}
                     </strong>
+
                 </article>
             {% endfor %}
         </section>
 
         <section class="panel overview">
+
             <div>
                 <p>Latest Overall</p>
+
                 <strong>
                     {% if results %}
                         {{ "%.1f"|format(results[0].overall) }}
@@ -47,49 +65,62 @@
             </div>
 
             <div>
-    <p>Target Band</p>
+                <p>Target Band</p>
 
-    <strong>{{ "%.1f"|format(target) }}</strong>
+                <strong>{{ "%.1f"|format(target) }}</strong>
 
-    {% if remaining is not none %}
-        {% if remaining == 0 %}
-            <p class="success">Target achieved!</p>
-        {% else %}
-            <p>{{ "%.1f"|format(remaining) }} bands to target</p>
-        {% endif %}
-    {% endif %}
+                {% if remaining is not none %}
+                    {% if remaining == 0 %}
+                        <p class="success">Target achieved!</p>
+                    {% else %}
+                        <p>
+                            {{ "%.1f"|format(remaining) }} bands to target
+                        </p>
+                    {% endif %}
+                {% endif %}
 
-    <form action="{{ url_for('update_target') }}"
-          method="POST" class="target-form">
+                <form action="{{ url_for('update_target') }}"
+                      method="POST"
+                      class="target-form">
 
-        <input type="number"
-               name="target"
-               min="1"
-               max="9"
-               step="0.5"
-               value="{{ target }}"
-               aria-label="Target band"
-               required>
+                    <input type="number"
+                           name="target"
+                           min="1"
+                           max="9"
+                           step="0.5"
+                           value="{{ target }}"
+                           aria-label="Target band"
+                           required>
 
-        <button type="submit">Update</button>
-    </form>
+                    <button type="submit">Update</button>
 
-    {% if target_error %}
-        <p class="error">{{ target_error }}</p>
-    {% endif %}
-</div>
+                </form>
+
+                {% if target_error %}
+                    <p class="error">{{ target_error }}</p>
+                {% endif %}
+            </div>
+
+            <div>
                 <p>Practice Sessions</p>
                 <strong>{{ results|length }}</strong>
             </div>
+
         </section>
 
         <div class="content-grid">
+
             <section class="panel">
                 <h2>Add Result</h2>
 
                 <form method="POST">
+
                     {% for skill in skills %}
-                        <label for="{{ skill }}">{{ skill }}</label>
+
+                        <label for="{{ skill }}">
+                            {{ skill }}
+                        </label>
+
                         <input id="{{ skill }}"
                                name="{{ skill }}"
                                type="number"
@@ -97,40 +128,54 @@
                                max="9"
                                step="0.5"
                                required>
+
                     {% endfor %}
 
                     <button type="submit">Save Result</button>
+
                 </form>
 
                 {% if error %}
                     <p class="error">{{ error }}</p>
                 {% endif %}
+
             </section>
 
             <section class="panel">
-                <h2>Progress</h2>
-                <p>Last 10 sessions · Band 0–9</p>
 
-                {% for result in results[:10]|reverse %}
-                    <div class="chart-row">
-                        <span>{{ "%.1f"|format(result.overall) }}</span>
-                        <div class="bar-track">
-                            <div class="bar"
-                                 style="width: {{ result.overall / 9 * 100 }}%">
-                            </div>
-                        </div>
+                <h2>Progress</h2>
+                <p>Last 10 practice sessions</p>
+
+                {% if results %}
+
+                    <div class="chart-container">
+                        <canvas id="progressChart"></canvas>
                     </div>
-                    <small>{{ result.date }} UTC</small>
+
+                    <div id="chart-data" hidden>
+    {{ chart_data | tojson }}
+</div>
+
+                    <p id="chart-error" class="error" hidden>
+                        Unable to load the chart library.
+                    </p>
+
                 {% else %}
-                    <p>No results yet.</p>
-                {% endfor %}
+
+                    <p>No results yet. Add your first practice result.</p>
+
+                {% endif %}
+
             </section>
+
         </div>
 
         <section class="panel history">
+
             <h2>Results History</h2>
 
             <div class="table-wrap">
+
                 <table>
                     <thead>
                         <tr>
@@ -142,7 +187,9 @@
                             <th>Overall</th>
                         </tr>
                     </thead>
+
                     <tbody>
+
                         {% for result in results %}
                             <tr>
                                 <td>{{ result.date }}</td>
@@ -150,6 +197,7 @@
                                 <td>{{ result.reading }}</td>
                                 <td>{{ result.writing }}</td>
                                 <td>{{ result.speaking }}</td>
+
                                 <td class="highlight">
                                     {{ "%.1f"|format(result.overall) }}
                                 </td>
@@ -159,10 +207,15 @@
                                 <td colspan="6">No results yet.</td>
                             </tr>
                         {% endfor %}
+
                     </tbody>
                 </table>
+
             </div>
+
         </section>
+
     </main>
+
 </body>
 </html>
