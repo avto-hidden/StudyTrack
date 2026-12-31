@@ -3,57 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>StudyTrack</title>
+    <title>StudyTrack Dashboard</title>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <main class="card">
-        <h1>StudyTrack</h1>
-        <p>IELTS Progress Tracker</p>
+    <header class="topbar">
+        <div class="brand">StudyTrack</div>
+        <span>IELTS Dashboard</span>
+    </header>
 
-        <form method="POST">
+    <main class="dashboard">
+        <section class="intro">
+            <h1>Progress Dashboard</h1>
+            <p>Track your IELTS practice results.</p>
+        </section>
+
+        <section class="score-grid">
             {% for skill in skills %}
-                <label for="{{ skill }}">{{ skill }}</label>
-                <input id="{{ skill }}" name="{{ skill }}"
-                       type="number" min="0" max="9"
-                       step="0.5" required>
+                <article class="score-card">
+                    <span>{{ skill }}</span>
+                    <strong>
+                        {% if results %}
+                            {{ "%.1f"|format(results[0][skill|lower]) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+                </article>
             {% endfor %}
+        </section>
 
-            <button type="submit">Save Result</button>
-        </form>
-
-        {% if error %}
-            <p>{{ error }}</p>
-        {% endif %}
-<h2>Progress</h2>
-
-{% for result in results|reverse %}
-    <div class="chart-row">
-        <span>{{ "%.1f"|format(result.overall) }}</span>
-        <div class="bar-track">
-            <div class="bar"
-                 style="width: {{ result.overall / 9 * 100 }}%">
+        <section class="panel overview">
+            <div>
+                <p>Latest Overall</p>
+                <strong>
+                    {% if results %}
+                        {{ "%.1f"|format(results[0].overall) }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
             </div>
-        </div>
-    </div>
-{% else %}
-    <p>No progress data yet.</p>
-{% endfor %}
-        <h2>Results History</h2>
 
-        {% for result in results %}
-            <section class="result">
-                <h3>Overall {{ "%.1f"|format(result.overall) }}</h3>
-                <p>Listening — {{ result.listening }}</p>
-                <p>Reading — {{ result.reading }}</p>
-                <p>Writing — {{ result.writing }}</p>
-                <p>Speaking — {{ result.speaking }}</p>
-                <small>{{ result.date }} UTC</small>
+            <div>
+                <p>Target Band</p>
+                <strong>8.0</strong>
+            </div>
+
+            <div>
+                <p>Practice Sessions</p>
+                <strong>{{ results|length }}</strong>
+            </div>
+        </section>
+
+        <div class="content-grid">
+            <section class="panel">
+                <h2>Add Result</h2>
+
+                <form method="POST">
+                    {% for skill in skills %}
+                        <label for="{{ skill }}">{{ skill }}</label>
+                        <input id="{{ skill }}"
+                               name="{{ skill }}"
+                               type="number"
+                               min="0"
+                               max="9"
+                               step="0.5"
+                               required>
+                    {% endfor %}
+
+                    <button type="submit">Save Result</button>
+                </form>
+
+                {% if error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
             </section>
-        {% else %}
-            <p>No results yet.</p>
-        {% endfor %}
+
+            <section class="panel">
+                <h2>Progress</h2>
+                <p>Last 10 sessions · Band 0–9</p>
+
+                {% for result in results[:10]|reverse %}
+                    <div class="chart-row">
+                        <span>{{ "%.1f"|format(result.overall) }}</span>
+                        <div class="bar-track">
+                            <div class="bar"
+                                 style="width: {{ result.overall / 9 * 100 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <small>{{ result.date }} UTC</small>
+                {% else %}
+                    <p>No results yet.</p>
+                {% endfor %}
+            </section>
+        </div>
+
+        <section class="panel history">
+            <h2>Results History</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date (UTC)</th>
+                            <th>Listening</th>
+                            <th>Reading</th>
+                            <th>Writing</th>
+                            <th>Speaking</th>
+                            <th>Overall</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                            <tr>
+                                <td>{{ result.date }}</td>
+                                <td>{{ result.listening }}</td>
+                                <td>{{ result.reading }}</td>
+                                <td>{{ result.writing }}</td>
+                                <td>{{ result.speaking }}</td>
+                                <td class="highlight">
+                                    {{ "%.1f"|format(result.overall) }}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6">No results yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 </body>
 </html>
