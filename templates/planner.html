@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Study Planner | StudyTrack{% endblock %}
+
+{% block content %}
+
+<section class="intro">
+    <h1>Study Planner</h1>
+    <p>Organize your IELTS preparation.</p>
+</section>
+
+<section class="planner-stats">
+
+    <article class="score-card">
+        <span>Total Tasks</span>
+        <strong>{{ total }}</strong>
+    </article>
+
+    <article class="score-card">
+        <span>Completed</span>
+        <strong>{{ completed }}</strong>
+    </article>
+
+    <article class="score-card">
+        <span>Planned Study Time</span>
+        <strong>{{ planned_minutes }} min</strong>
+    </article>
+
+</section>
+
+<section class="panel planner-progress">
+
+    <h2>Task Progress</h2>
+
+    <progress value="{{ progress }}"
+              max="100"
+              aria-label="Task progress">
+    </progress>
+
+    <p>{{ progress }}% completed</p>
+
+</section>
+
+<div class="planner-layout">
+
+    <section class="panel">
+
+        <h2>Add Task</h2>
+
+        <form method="POST">
+
+            <label for="title">Task name</label>
+
+            <input id="title"
+                   name="title"
+                   type="text"
+                   maxlength="120"
+                   placeholder="Complete Reading practice"
+                   value="{{ values.title }}"
+                   required>
+
+            <label for="skill">IELTS Skill</label>
+
+            <select id="skill" name="skill">
+
+    {% for skill in skills %}
+
+        {% if values.skill == skill %}
+            <option value="{{ skill }}" selected>
+                {{ skill }}
+            </option>
+        {% else %}
+            <option value="{{ skill }}">
+                {{ skill }}
+            </option>
+        {% endif %}
+
+    {% endfor %}
+
+</select>
+
+            <label for="due_date">Deadline</label>
+
+            <input id="due_date"
+                   name="due_date"
+                   type="date"
+                   value="{{ values.due_date }}"
+                   required>
+
+            <label for="duration">Duration (minutes)</label>
+
+            <input id="duration"
+                   name="duration"
+                   type="number"
+                   min="5"
+                   max="180"
+                   value="{{ values.duration }}"
+                   required>
+
+            <button type="submit">Add Task</button>
+
+        </form>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+    </section>
+
+    <section class="panel">
+
+        <h2>My Tasks</h2>
+
+        {% for task in tasks %}
+
+            <article class="task-card {% if task.completed %}task-completed{% endif %}">
+
+                <div class="task-info">
+
+                    <h3>{{ task.title }}</h3>
+
+                    <p>{{ task.skill }} · {{ task.duration }} min</p>
+
+                    <small>Deadline: {{ task.due_date }}</small>
+
+                </div>
+
+                <div class="task-actions">
+
+                    <form method="POST"
+                          action="{{ url_for('planner.toggle_task', task_id=task.id) }}">
+
+                        <button type="submit" class="task-toggle">
+
+                            {% if task.completed %}
+                                Undo
+                            {% else %}
+                                Complete
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{{ url_for('planner.remove_task', task_id=task.id) }}"
+                          onsubmit="return confirm('Delete this task?');">
+
+                        <button type="submit" class="delete-button">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% else %}
+
+            <p>No tasks yet. Create your first task.</p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}

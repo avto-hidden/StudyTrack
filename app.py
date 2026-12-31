@@ -5,6 +5,8 @@ from flask import (
 from math import floor
 from analytics import analyze_results
 
+from planner import planner_bp
+
 from database import (
     init_db,
     save_result,
@@ -17,7 +19,7 @@ from database import (
 )
 
 app = Flask(__name__)
-
+app.register_blueprint(planner_bp)
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
 
 init_db()
