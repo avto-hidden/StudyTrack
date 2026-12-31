@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | StudyTrack{% endblock %}
+
+{% block content %}
+
+<section class="intro">
+
+    <h1>Settings</h1>
+
+    <p>Customize your StudyTrack experience.</p>
+
+</section>
+
+<section class="panel settings-panel">
+
+    <h2>Appearance</h2>
+
+    <p>Choose your preferred theme.</p>
+
+    <form id="theme-form">
+
+        <div class="theme-options">
+
+            <label class="theme-choice">
+
+                <input type="radio"
+                       name="theme"
+                       value="dark"
+                       checked>
+
+                <div>
+                    <strong>Dark Theme</strong>
+                    <p>Dark background and soft colors.</p>
+                </div>
+
+            </label>
+
+            <label class="theme-choice">
+
+                <input type="radio"
+                       name="theme"
+                       value="light">
+
+                <div>
+                    <strong>Light Theme</strong>
+                    <p>Bright and clean appearance.</p>
+                </div>
+
+            </label>
+
+        </div>
+
+        <button type="submit">
+            Save Preferences
+        </button>
+
+        <p id="theme-status" role="status"></p>
+
+    </form>
+
+    <noscript>
+        <p>Enable JavaScript to change your theme.</p>
+    </noscript>
+
+</section>
+
+{% endblock %}

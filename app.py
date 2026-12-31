@@ -10,6 +10,8 @@ from goals import goals_bp
 
 from exports import exports_bp
 
+from settings import settings_bp
+
 from database import (
     init_db,
     save_result,
@@ -25,6 +27,7 @@ app = Flask(__name__)
 app.register_blueprint(planner_bp)
 app.register_blueprint(goals_bp)
 app.register_blueprint(exports_bp)
+app.register_blueprint(settings_bp)
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
 
 init_db()
