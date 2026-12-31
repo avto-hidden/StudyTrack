@@ -50,8 +50,16 @@
 
 <section class="panel history">
 
+<div class="history-header">
+
     <h2>Results History</h2>
 
+    <a href="{{ url_for('exports.export_results') }}"
+       class="export-link">
+        Download CSV
+    </a>
+
+</div>
     <div class="table-wrap">
 
         <table>

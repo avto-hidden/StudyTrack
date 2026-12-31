@@ -561,3 +561,29 @@ input[type="date"] {
         grid-template-columns: 1fr;
     }
 }
+.history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.history-header h2 {
+    margin: 0;
+}
+
+.export-link {
+    display: inline-block;
+    padding: 10px 16px;
+    background: #166534;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.export-link:hover {
+    background: #15803d;
+}
