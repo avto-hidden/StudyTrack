@@ -26,7 +26,20 @@
         {% if error %}
             <p>{{ error }}</p>
         {% endif %}
+<h2>Progress</h2>
 
+{% for result in results|reverse %}
+    <div class="chart-row">
+        <span>{{ "%.1f"|format(result.overall) }}</span>
+        <div class="bar-track">
+            <div class="bar"
+                 style="width: {{ result.overall / 9 * 100 }}%">
+            </div>
+        </div>
+    </div>
+{% else %}
+    <p>No progress data yet.</p>
+{% endfor %}
         <h2>Results History</h2>
 
         {% for result in results %}
