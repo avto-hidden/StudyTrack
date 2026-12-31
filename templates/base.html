@@ -44,6 +44,10 @@
    class="nav-link {% if request.blueprint == 'planner' %}active{% endif %}">
     Study Planner
 </a>
+                <a href="{{ url_for('goals.goals_page') }}"
+   class="nav-link {% if request.blueprint == 'goals' %}active{% endif %}">
+    Goals
+</a>
             </nav>
 
         </aside>

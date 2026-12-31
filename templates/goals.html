@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Goals | StudyTrack{% endblock %}
+
+{% block content %}
+
+<section class="intro">
+
+    <h1>IELTS Goals</h1>
+
+    <p>Set your targets and track your progress.</p>
+
+</section>
+
+<section class="planner-stats">
+
+    <article class="score-card">
+
+        <span>Current Overall</span>
+
+        <strong>
+            {% if latest %}
+                {{ "%.1f"|format(latest.overall) }}
+            {% else %}
+                —
+            {% endif %}
+        </strong>
+
+    </article>
+
+    <article class="score-card">
+
+        <span>Target Overall</span>
+
+        <strong>{{ "%.1f"|format(saved.target) }}</strong>
+
+    </article>
+
+    <article class="score-card">
+
+        <span>Exam Countdown</span>
+
+        <strong>
+
+            {% if days_until_exam is none %}
+                —
+            {% elif days_until_exam > 0 %}
+                {{ days_until_exam }} days
+            {% elif days_until_exam == 0 %}
+                Today
+            {% else %}
+                Date passed
+            {% endif %}
+
+        </strong>
+
+        <small>
+            {{ saved.exam_date or "No exam date set" }}
+        </small>
+
+    </article>
+
+</section>
+
+<div class="goals-layout">
+
+    <section class="panel">
+
+        <h2>Set Your Goals</h2>
+
+        <form method="POST">
+
+            <label for="target">Target Overall</label>
+
+            <input id="target"
+                   name="target"
+                   type="number"
+                   min="1"
+                   max="9"
+                   step="0.5"
+                   value="{{ values.target }}"
+                   required>
+
+            <label for="exam_date">Exam Date</label>
+
+            <input id="exam_date"
+                   name="exam_date"
+                   type="date"
+                   value="{{ values.exam_date }}">
+
+            <h3>Individual Skill Targets</h3>
+
+            {% for skill in skills %}
+
+                <label for="{{ skill|lower }}">
+                    {{ skill }}
+                </label>
+
+                <input id="{{ skill|lower }}"
+                       name="{{ skill|lower }}"
+                       type="number"
+                       min="1"
+                       max="9"
+                       step="0.5"
+                       value="{{ values[skill|lower] }}"
+                       required>
+
+            {% endfor %}
+
+            <button type="submit">
+                Save Goals
+            </button>
+
+        </form>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Skill Progress</h2>
+
+        {% for item in skill_progress %}
+
+            <article class="goal-skill">
+
+                <h3>{{ item.skill }}</h3>
+
+                <div class="goal-numbers">
+
+                    <span>
+                        Current:
+                        {% if item.current is not none %}
+                            {{ "%.1f"|format(item.current) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+
+                    <span>
+                        Target: {{ "%.1f"|format(item.target) }}
+                    </span>
+
+                </div>
+
+                <progress value="{{ item.progress }}"
+                          max="100"
+                          aria-label="{{ item.skill }} progress">
+                </progress>
+
+                {% if item.remaining is none %}
+
+                    <p>Add a practice result.</p>
+
+                {% elif item.remaining == 0 %}
+
+                    <p class="success">Target achieved!</p>
+
+                {% else %}
+
+                    <p>
+                        {{ "%.1f"|format(item.remaining) }}
+                        bands to target
+                    </p>
+
+                {% endif %}
+
+            </article>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
