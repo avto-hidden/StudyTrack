@@ -2,7 +2,7 @@ from flask import (
     Flask, render_template, request,
     redirect, url_for, abort
 )
-from math import floor
+from scoring import calculate_overall
 from analytics import analyze_results
 
 from planner import planner_bp
@@ -14,6 +14,7 @@ from settings import settings_bp
 from vocabulary import vocabulary_bp
 from flashcards import flashcards_bp
 from practice_timer import timer_bp
+from api import init_api
 
 from auth import init_auth, current_user_id
 from accounts import init_accounts
@@ -41,6 +42,7 @@ app.register_blueprint(settings_bp)
 app.register_blueprint(vocabulary_bp)
 app.register_blueprint(flashcards_bp)
 app.register_blueprint(timer_bp)
+init_api(app)
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
 
 init_db()
@@ -51,16 +53,7 @@ init_learning_data()
 def read_scores(form):
     scores = [float(form[skill]) for skill in SKILLS]
 
-    if any(
-        not 0 <= score <= 9 or score * 2 % 1 != 0
-        for score in scores
-    ):
-        raise ValueError
-
-    average = sum(scores) / 4
-    overall = floor(average * 2 + 0.5) / 2
-
-    return scores, overall
+    return scores, calculate_overall(scores)
 
 
 def dashboard(error=None, target_error=None):

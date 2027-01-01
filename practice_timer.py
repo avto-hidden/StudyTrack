@@ -150,12 +150,12 @@ def cancel_timer(user_id, timer_id):
         return cursor.rowcount > 0
 
 
-def get_history(user_id):
+def get_history(user_id, limit=20, offset=0):
     with closing(connect()) as conn:
         return conn.execute("""
             SELECT * FROM practice_sessions
-            WHERE user_id = ? ORDER BY id DESC LIMIT 20
-        """, (user_id,)).fetchall()
+            WHERE user_id = ? ORDER BY id DESC LIMIT ? OFFSET ?
+        """, (user_id, limit, offset)).fetchall()
 
 
 def get_statistics(user_id):

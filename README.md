@@ -13,6 +13,7 @@ A Flask web application for tracking IELTS practice scores.
 - Personal vocabulary trainer with translations, examples, search and learned-word tracking
 - Flashcard review rounds with answer reveal and persistent learned-word status
 - Server-side practice stopwatch, pause/resume, saved sessions and time by IELTS skill
+- Versioned REST API with JSON result management, account isolation and pagination
 - Dark and light themes
 - Password hashing, session-based access checks and CSRF protection for forms
 
@@ -69,6 +70,32 @@ python -m unittest discover -s tests -v
 
 Tests use temporary databases and cover authentication, result management,
 personal goals, planning, CSV export and cross-account access restrictions.
+
+## REST API (v1)
+
+Sign in to the local application and open `/api-docs` for the API reference.
+This version uses the existing Flask session cookie, not a standalone API key.
+It is intended for same-origin or other clients with an authenticated session.
+Write requests require `X-CSRF-Token` from `GET /api/v1/session`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | /api/v1/results | List personal practice results |
+| POST | /api/v1/results | Create a result |
+| GET | /api/v1/results/{id} | Read a result |
+| PUT | /api/v1/results/{id} | Replace skill scores |
+| DELETE | /api/v1/results/{id} | Delete a result |
+| GET | /api/v1/analytics | Personal analytics |
+| GET | /api/v1/goals | Personal goals |
+| GET | /api/v1/tasks | Planner tasks |
+| GET | /api/v1/vocabulary | Vocabulary |
+| GET | /api/v1/study-sessions | Logged time and statistics |
+
+Collection endpoints support `limit` (1–100) and `offset` (nonnegative;
+maximum 1000000). Result bodies use numeric fields `listening`, `reading`,
+`writing`, and `speaking`; the overall score is calculated by the server.
+Study session timestamps use Unix seconds (UTC); durations use seconds.
+Authentication failures and API errors return JSON.
 
 ## Updating from the earlier local version
 

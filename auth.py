@@ -35,6 +35,10 @@ def init_auth(app):
     app.context_processor(workspace_context)
 
 
+def is_api_request():
+    return request.path == "/api/v1" or request.path.startswith("/api/v1/")
+
+
 def protect_workspace():
     # Unknown URLs keep their normal 404/405 responses.
     if request.endpoint is None or request.endpoint == "static":
@@ -46,6 +50,8 @@ def protect_workspace():
     user = get_current_user()
     if user is None:
         session.clear()
+        if is_api_request():
+            abort(401, description="Sign in to use the StudyTrack API.")
         return redirect(url_for("auth.login_page"))
 
     g.user = user
@@ -95,11 +101,16 @@ def get_csrf_token():
 
 def require_csrf():
     expected = session.get("csrf_token", "")
-    received = request.form.get("csrf_token", "")
+    if is_api_request():
+        received = request.headers.get("X-CSRF-Token", "")
+    else:
+        received = request.form.get("csrf_token", "")
 
     if not expected or not hmac.compare_digest(
         expected.encode(), received.encode()
     ):
+        if is_api_request():
+            abort(400, description="Missing or invalid X-CSRF-Token.")
         abort(400)
 
 

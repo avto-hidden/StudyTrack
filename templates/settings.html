@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Settings | StudyTrack{% endblock %}
+{% block title %}Settings | StudyTrack<section class="panel settings-panel api-settings">
+    <h2>Developer API</h2>
+    <p>Access your StudyTrack data as JSON and explore the API reference.</p>
+    <a class="primary-link" href="{{ url_for('api_docs.documentation') }}">API Reference</a>
+</section>
+
+{% endblock %}
 
 {% block content %}
 
@@ -63,6 +69,12 @@
         <p>Enable JavaScript to change your theme.</p>
     </noscript>
 
+</section>
+
+<section class="panel settings-panel api-settings">
+    <h2>Developer API</h2>
+    <p>Access your StudyTrack data as JSON and explore the API reference.</p>
+    <a class="primary-link" href="{{ url_for('api_docs.documentation') }}">API Reference</a>
 </section>
 
 {% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}API Reference | StudyTrack{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>API Reference</h1>
+    <p>StudyTrack JSON API · Version 1</p>
+</section>
+
+<section class="panel api-section">
+    <h2>Authentication</h2>
+    <p>The API uses your signed-in StudyTrack session. All resources are scoped to your account.</p>
+    <p>Write requests require the <code>X-CSRF-Token</code> header. Missing authentication returns 401.</p>
+    <a class="primary-link" href="{{ url_for('api.index') }}">Explore API</a>
+</section>
+
+<section class="panel api-section">
+    <h2>Endpoints</h2>
+    <div class="table-wrap">
+        <table class="api-table">
+            <thead>
+                <tr><th>Method</th><th>Endpoint</th><th>Resource</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span class="api-method">GET</span></td><td><a href="{{ url_for('api.session_info') }}"><code>/api/v1/session</code></a></td><td>Current session and CSRF token</td></tr>
+                <tr><td><span class="api-method">GET</span></td><td><a href="{{ url_for('api.results') }}"><code>/api/v1/results</code></a></td><td>Practice results</td></tr>
+                <tr><td><span class="api-method api-post">POST</span></td><td><code>/api/v1/results</code></td><td>Create result</td></tr>
+                <tr><td><span class="api-method">GET</span></td><td><code>/api/v1/results/{id}</code></td><td>Read one result</td></tr>
+                <tr><td><span class="api-method api-put">PUT</span></td><td><code>/api/v1/results/{id}</code></td><td>Replace four skill scores</td></tr>
+                <tr><td><span class="api-method api-delete">DELETE</span></td><td><code>/api/v1/results/{id}</code></td><td>Delete result</td></tr>
+                <tr><td><span class="api-method">GET</span></td><td><a href="{{ url_for('api.analytics') }}"><code>/api/v1/analytics</code></a></td><td>Progress analysis</td></tr>
+                <tr><td><span class="api-method">GET</span></td><td><a href="{{ url_for('api.goals') }}"><code>/api/v1/goals</code></a></td><td>Study goals</td></tr>
+                <tr><td><span class="api-method">GET</span></td><td><a href="{{ url_for('api.tasks') }}"><code>/api/v1/tasks</code></a></td><td>Planner tasks</td></tr>
+                <tr><td><span class="api-method">GET</span></td><td><a href="{{ url_for('api.words') }}"><code>/api/v1/vocabulary</code></a></td><td>Personal vocabulary</td></tr>
+                <tr><td><span class="api-method">GET</span></td><td><a href="{{ url_for('api.study_sessions') }}"><code>/api/v1/study-sessions</code></a></td><td>Saved sessions and statistics</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel api-section">
+    <h2>Create a practice result</h2>
+    <p>Send JSON to <code>POST /api/v1/results</code> with the CSRF header. The server calculates the overall band.</p>
+    <pre class="api-code"><code>{
+  "listening": 7.5,
+  "reading": 8.0,
+  "writing": 7.0,
+  "speaking": 7.5
+}</code></pre>
+    <p>POST and PUT accept all four numeric scores, from 0 to 9 in half-band steps.</p>
+    <h3>Pagination</h3>
+    <p>Collection endpoints accept <code>?limit=20&amp;offset=0</code> (default limit 50, maximum 100).</p>
+    <h3>Status codes</h3>
+    <div class="api-statuses">
+        <span><strong>200</strong> Success</span>
+        <span><strong>201</strong> Created</span>
+        <span><strong>204</strong> Deleted</span>
+        <span><strong>400</strong> Invalid request</span>
+        <span><strong>401</strong> Not signed in</span>
+        <span><strong>404</strong> Not found</span>
+        <span><strong>413</strong> Body too large</span>
+        <span><strong>415</strong> JSON required</span>
+    </div>
+</section>
+{% endblock %}

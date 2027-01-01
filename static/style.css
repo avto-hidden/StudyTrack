@@ -1192,3 +1192,67 @@ html[data-theme="light"] .timer-control-secondary:hover {
         gap: 0;
     }
 }
+
+/* Local JSON API reference */
+.api-settings,
+.api-section {
+    margin-top: 20px;
+}
+
+.api-table code {
+    overflow-wrap: anywhere;
+}
+
+.api-table a {
+    color: #60a5fa;
+}
+
+.api-method {
+    display: inline-block;
+    min-width: 62px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    text-align: center;
+    color: #bfdbfe;
+    background: #1e3a8a;
+}
+
+.api-method.api-post {
+    color: #bbf7d0;
+    background: #14532d;
+}
+
+.api-method.api-put {
+    color: #fde68a;
+    background: #78350f;
+}
+
+.api-method.api-delete {
+    color: #fecaca;
+    background: #7f1d1d;
+}
+
+.api-code {
+    background: #0f1a2c;
+    border: 1px solid #33465f;
+    padding: 18px;
+    border-radius: 10px;
+    overflow: auto;
+}
+
+.api-statuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+html[data-theme="light"] .api-code {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .api-table a {
+    color: #1d4ed8;
+}
