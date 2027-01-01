@@ -914,3 +914,158 @@ html[data-theme="light"] .vocabulary-badge.is-learned {
         grid-template-columns: 1fr;
     }
 }
+
+/* Flashcard review */
+.flashcard-start,
+.flashcard-progress,
+.flashcard-review,
+.flashcard-finish {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.flashcard-progress {
+    margin-bottom: 20px;
+}
+
+.flashcard-progress-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.flashcard-progress progress {
+    width: 100%;
+    height: 14px;
+    accent-color: #34d399;
+}
+
+.flashcard-face {
+    border: 1px solid #34465f;
+    background: #111c2e;
+    border-radius: 14px;
+    padding: clamp(24px, 5vw, 52px) 20px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.flashcard-label {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.flashcard-face h2 {
+    color: #60a5fa;
+    font-size: clamp(28px, 5vw, 42px);
+    margin: 16px 0;
+}
+
+.flashcard-answer {
+    border-top: 1px solid #34465f;
+    padding-top: 20px;
+    margin-top: 16px;
+    width: 100%;
+}
+
+.flashcard-answer p {
+    color: inherit;
+    font-size: 20px;
+    white-space: pre-wrap;
+    margin: 8px 0 20px;
+}
+
+.flashcard-answer .flashcard-example {
+    font-size: 16px;
+    font-style: italic;
+    margin-bottom: 0;
+}
+
+.flashcard-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.flashcard-known {
+    background: #166534;
+}
+
+.flashcard-known:hover {
+    background: #15803d;
+}
+
+.flashcard-again {
+    background: #92400e;
+}
+
+.flashcard-again:hover {
+    background: #b45309;
+}
+
+.flashcard-known-text {
+    color: #34d399 !important;
+}
+
+.flashcard-again-text {
+    color: #fbbf24 !important;
+}
+
+.flashcard-note {
+    font-size: 14px;
+    text-align: center;
+}
+
+.flashcard-secondary {
+    background: transparent;
+    border: 1px solid #475569;
+    color: inherit;
+    margin-top: 12px;
+}
+
+.flashcard-secondary:hover {
+    background: #29394f;
+}
+
+html[data-theme="light"] .flashcard-face {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .flashcard-answer {
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .flashcard-label {
+    color: #475569;
+}
+
+html[data-theme="light"] .flashcard-face h2 {
+    color: #1d4ed8;
+}
+
+html[data-theme="light"] .flashcard-known-text {
+    color: #166534 !important;
+}
+
+html[data-theme="light"] .flashcard-again-text {
+    color: #92400e !important;
+}
+
+html[data-theme="light"] .flashcard-secondary:hover {
+    background: #e2e8f0;
+}
+
+@media (max-width: 480px) {
+    .flashcard-actions {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

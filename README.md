@@ -11,6 +11,7 @@ A Flask web application for tracking IELTS practice scores.
 - Smart analytics, individual skill goals and an exam countdown
 - Personal study planner with task completion tracking
 - Personal vocabulary trainer with translations, examples, search and learned-word tracking
+- Flashcard review rounds with answer reveal and persistent learned-word status
 - Dark and light themes
 - Password hashing, session-based access checks and CSRF protection for forms
 
@@ -85,7 +86,7 @@ invalidates existing sessions.
 
 ## Roadmap
 
-- Vocabulary flashcards and spaced review
+- Spaced repetition and review scheduling
 - Practice timer
 - Mobile usability improvements
 - Production deployment

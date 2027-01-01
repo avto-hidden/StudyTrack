@@ -55,6 +55,11 @@
                     Vocabulary
                 </a>
 
+                <a href="{{ url_for('flashcards.flashcards_page') }}"
+                   class="nav-link {% if request.blueprint == 'flashcards' %}active{% endif %}">
+                    Flashcards
+                </a>
+
                 <a href="{{ url_for('settings.settings_page') }}"
                    class="nav-link {% if request.blueprint == 'settings' %}active{% endif %}">
                     Settings

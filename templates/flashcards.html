@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Flashcards | StudyTrack{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Flashcards</h1>
+    <p>Recall the meaning first, then check your answer.</p>
+</section>
+
+{% if not state %}
+    <section class="panel flashcard-start">
+        <h2>Start a review round</h2>
+        {% if total_words %}
+            <p>Review up to {{ round_size }} randomly selected words from your vocabulary.</p>
+            <form method="POST" action="{{ url_for('flashcards.start_round') }}">
+                <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                <label for="mode">Choose words</label>
+                <select id="mode" name="mode">
+                    {% if learning_words %}
+                        <option value="learning">Learning words ({{ learning_words }})</option>
+                    {% endif %}
+                    <option value="all">All words ({{ total_words }})</option>
+                </select>
+                <button type="submit">Start Review</button>
+            </form>
+        {% else %}
+            <p>Your vocabulary is empty. Add words before starting a review.</p>
+            <a class="primary-link" href="{{ url_for('vocabulary.vocabulary_page') }}">Add Words</a>
+        {% endif %}
+    </section>
+
+{% elif card %}
+    <section class="panel flashcard-progress">
+        <div class="flashcard-progress-label">
+            <strong>Card {{ completed + 1 }} of {{ state.total }}</strong>
+            <span>{{ progress }}% completed</span>
+        </div>
+        <progress value="{{ progress }}" max="100" aria-label="Review progress"></progress>
+    </section>
+
+    <section class="panel flashcard-review">
+        <div class="flashcard-face">
+            <span class="flashcard-label">English word</span>
+            <h2>{{ card.word }}</h2>
+
+            {% if state.revealed %}
+                <div class="flashcard-answer">
+                    <span class="flashcard-label">Meaning</span>
+                    <p>{{ card.translation }}</p>
+                    {% if card.example %}
+                        <span class="flashcard-label">Example</span>
+                        <p class="flashcard-example">{{ card.example }}</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p>Try to remember the meaning.</p>
+            {% endif %}
+        </div>
+
+        {% if state.revealed %}
+            <form method="POST" action="{{ url_for('flashcards.answer') }}" class="flashcard-actions">
+                <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                <input type="hidden" name="word_id" value="{{ card.id }}">
+                <button type="submit" name="rating" value="again" class="flashcard-again">Review Again</button>
+                <button type="submit" name="rating" value="known" class="flashcard-known">I Know It</button>
+            </form>
+            <p class="flashcard-note">Words marked Review Again return to your learning list.</p>
+        {% else %}
+            <form method="POST" action="{{ url_for('flashcards.reveal') }}">
+                <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                <input type="hidden" name="word_id" value="{{ card.id }}">
+                <button type="submit">Reveal Answer</button>
+            </form>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('flashcards.reset_round') }}" class="flashcard-end">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+            <button type="submit" class="flashcard-secondary">End Round</button>
+        </form>
+    </section>
+
+{% else %}
+    <section class="panel flashcard-finish">
+        {% if state.total %}
+            <h2>Review complete!</h2>
+            <div class="planner-stats flashcard-results">
+                <article class="score-card">
+                    <span>Reviewed</span>
+                    <strong>{{ completed }}</strong>
+                </article>
+                <article class="score-card">
+                    <span>Known</span>
+                    <strong class="flashcard-known-text">{{ state.known }}</strong>
+                </article>
+                <article class="score-card">
+                    <span>Review again</span>
+                    <strong class="flashcard-again-text">{{ state.again }}</strong>
+                </article>
+            </div>
+            <p>Your learned-word status has been updated in Vocabulary.</p>
+        {% else %}
+            <h2>No cards in this round</h2>
+            <p>Choose a different review mode or add more words.</p>
+        {% endif %}
+        <form method="POST" action="{{ url_for('flashcards.reset_round') }}">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+            <button type="submit">Start Another Round</button>
+        </form>
+        <a class="cancel-link" href="{{ url_for('vocabulary.vocabulary_page') }}">Back to Vocabulary</a>
+    </section>
+{% endif %}
+{% endblock %}

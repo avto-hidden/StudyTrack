@@ -116,6 +116,17 @@ def toggle_word(user_id, word_id):
         return cursor.rowcount > 0
 
 
+def set_word_learned(user_id, word_id, learned):
+    """Set an explicit review outcome instead of blindly toggling it."""
+    with closing(connect()) as conn:
+        cursor = conn.execute("""
+            UPDATE vocabulary_words SET learned = ?
+            WHERE user_id = ? AND id = ?
+        """, (int(learned), user_id, word_id))
+        conn.commit()
+        return cursor.rowcount > 0
+
+
 def delete_word(user_id, word_id):
     with closing(connect()) as conn:
         cursor = conn.execute("""
