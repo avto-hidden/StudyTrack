@@ -25,5 +25,8 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
-      - name: Run JavaScript navigation tests
-        run: node --test tests/mobile_navigation.test.cjs
+      - name: Run JavaScript tests
+        run: node --test tests/mobile_navigation.test.cjs tests/confirm.test.cjs
+
+      - name: Smoke test Waitress server
+        run: python tests/smoke_waitress.py

@@ -76,7 +76,7 @@
                 </form>
             </div>
             <form method="POST" action="{{ url_for('timer.cancel', timer_id=timer.id) }}"
-                  onsubmit="return confirm('Discard this unsaved session?');">
+                  data-confirm="Discard this unsaved session?">
                 <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
                 <button type="submit" class="timer-control-secondary">Cancel Session</button>
             </form>
@@ -124,7 +124,7 @@
                             <td class="highlight">{{ format_duration(item.duration_seconds) }}</td>
                             <td>
                                 <form method="POST" action="{{ url_for('timer.remove_session', session_id=item.id) }}"
-                                      class="delete-form" onsubmit="return confirm('Delete this saved session?');">
+                                      class="delete-form" data-confirm="Delete this saved session?">
                                     <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
                                     <button type="submit" class="delete-button">Delete</button>
                                 </form>

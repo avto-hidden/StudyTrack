@@ -1,4 +1,3 @@
-import os
 import hmac
 import secrets
 
@@ -14,21 +13,13 @@ from flask import (
 )
 
 import accounts
+import auth_throttle
 
 
 auth_bp = Blueprint("auth", __name__)
 
 
 def init_auth(app):
-    app.config.update(
-        SECRET_KEY=(
-            os.environ.get("STUDYTRACK_SECRET_KEY")
-            or secrets.token_hex(32)
-        ),
-        SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Lax"
-    )
-
     app.register_blueprint(auth_bp)
     app.before_request(protect_workspace)
     app.after_request(prevent_caching)
@@ -44,7 +35,7 @@ def protect_workspace():
     if request.endpoint is None or request.endpoint == "static":
         return None
 
-    if request.endpoint in {"auth.login_page", "auth.register_page"}:
+    if request.endpoint in {"auth.login_page", "auth.register_page", "healthz"}:
         return None
 
     user = get_current_user()
@@ -123,6 +114,14 @@ def show_page(mode, status=200, **context):
     ), status
 
 
+def throttled(mode, retry_after, username):
+    body, status = show_page(
+        mode, 429, username=username,
+        error="Too many attempts. Please try again later."
+    )
+    return body, status, {"Retry-After": str(retry_after)}
+
+
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register_page():
 
@@ -133,6 +132,9 @@ def register_page():
         require_csrf()
 
         username = request.form.get("username", "").strip()
+        retry_after = auth_throttle.reserve_registration()
+        if retry_after:
+            return throttled("register", retry_after, username)
         password = request.form.get("password", "")
         confirm = request.form.get("confirm_password", "")
 
@@ -172,6 +174,9 @@ def login_page():
         require_csrf()
 
         username = request.form.get("username", "").strip()
+        retry_after = auth_throttle.reserve_login(username)
+        if retry_after:
+            return throttled("login", retry_after, username)
         password = request.form.get("password", "")
 
         user = accounts.authenticate_user(username, password)
@@ -184,6 +189,7 @@ def login_page():
                 error="Invalid username or password."
             )
 
+        auth_throttle.clear_account_attempts(username)
         session.clear()
         session["user_id"] = user["id"]
 

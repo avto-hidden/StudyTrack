@@ -147,7 +147,7 @@
 
                     <form method="POST"
                           action="{{ url_for('planner.remove_task', task_id=task.id) }}"
-                          onsubmit="return confirm('Delete this task?');">
+                          data-confirm="Delete this task?">
             <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
 
                         <button type="submit" class="delete-button">

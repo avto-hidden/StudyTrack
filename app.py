@@ -2,6 +2,7 @@ from flask import (
     Flask, render_template, request,
     redirect, url_for, abort
 )
+from deployment import configure_app, health_response
 from scoring import calculate_overall
 from analytics import analyze_results
 
@@ -32,6 +33,7 @@ from database import (
 )
 
 app = Flask(__name__)
+configure_app(app)
 
 init_auth(app)
 
@@ -48,6 +50,8 @@ SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
 init_db()
 init_accounts()
 init_learning_data()
+
+app.add_url_rule("/healthz", endpoint="healthz", view_func=health_response)
 
 
 def read_scores(form):
@@ -210,4 +214,6 @@ def edit_result(result_id):
 
 
 if __name__ == "__main__":
+    if app.config["STUDYTRACK_PRODUCTION"]:
+        raise SystemExit("Use python serve.py for production.")
     app.run(host="127.0.0.1", debug=False)

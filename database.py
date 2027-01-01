@@ -1,10 +1,11 @@
 import sqlite3
 
-from pathlib import Path
 from contextlib import closing
 
+from deployment import database_path
 
-DB_PATH = Path(__file__).resolve().parent / "studytrack.db"
+
+DB_PATH = database_path()
 
 
 def init_db():
@@ -176,3 +177,14 @@ def update_result(result_id, scores, overall, user_id=0):
         conn.commit()
 
         return cursor.rowcount > 0
+
+def is_ready():
+    """Check the database without creating a missing file or revealing details."""
+    try:
+        with closing(sqlite3.connect(DB_PATH.resolve().as_uri() + "?mode=ro",
+                                     uri=True, timeout=1.0)) as conn:
+            conn.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+            conn.execute("SELECT 1 FROM results LIMIT 1").fetchone()
+        return True
+    except (sqlite3.Error, OSError):
+        return False

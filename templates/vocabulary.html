@@ -93,7 +93,7 @@
                     </form>
                     <a class="edit-link" href="{{ url_for('vocabulary.edit_page', word_id=word.id) }}">Edit</a>
                     <form method="POST" action="{{ url_for('vocabulary.remove', word_id=word.id) }}"
-                          onsubmit="return confirm('Delete this word?');">
+                          data-confirm="Delete this word?">
                         <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
                         <button type="submit" class="delete-button">Delete</button>
                     </form>

@@ -25,8 +25,6 @@ def init_api(app):
     app.register_blueprint(api_bp)
     app.register_blueprint(api_docs_bp)
     app.register_error_handler(HTTPException, http_error)
-    # This application accepts small forms and JSON bodies, not file uploads.
-    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
 
 def http_error(error):
