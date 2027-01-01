@@ -1,0 +1,168 @@
+import os
+import hmac
+import secrets
+
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+    abort
+)
+
+import accounts
+
+
+auth_bp = Blueprint("auth", __name__)
+
+
+def init_auth(app):
+    app.config.update(
+        SECRET_KEY=(
+            os.environ.get("STUDYTRACK_SECRET_KEY")
+            or secrets.token_hex(32)
+        ),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax"
+    )
+
+    app.register_blueprint(auth_bp)
+
+
+@auth_bp.before_request
+def prepare_accounts():
+    accounts.init_accounts()
+
+
+@auth_bp.after_request
+def prevent_caching(response):
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def get_current_user():
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return None
+
+    return accounts.get_user(user_id)
+
+
+def get_csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+
+    return session["csrf_token"]
+
+
+def require_csrf():
+    expected = session.get("csrf_token", "")
+    received = request.form.get("csrf_token", "")
+
+    if not expected or not hmac.compare_digest(
+        expected.encode(), received.encode()
+    ):
+        abort(400)
+
+
+def show_page(mode, status=200, **context):
+    return render_template(
+        "auth.html",
+        mode=mode,
+        csrf_token=get_csrf_token(),
+        **context
+    ), status
+
+
+@auth_bp.route("/register", methods=["GET", "POST"])
+def register_page():
+
+    if get_current_user():
+        return redirect(url_for("auth.account_page"))
+
+    if request.method == "POST":
+        require_csrf()
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+
+        if password != confirm:
+            return show_page(
+                "register",
+                400,
+                username=username,
+                error="Passwords do not match."
+            )
+
+        try:
+            accounts.create_user(username, password)
+
+        except ValueError as exc:
+            return show_page(
+                "register",
+                400,
+                username=username,
+                error=str(exc)
+            )
+
+        return redirect(
+            url_for("auth.login_page", registered=1)
+        )
+
+    return show_page("register")
+
+
+@auth_bp.route("/login", methods=["GET", "POST"])
+def login_page():
+
+    if get_current_user():
+        return redirect(url_for("auth.account_page"))
+
+    if request.method == "POST":
+        require_csrf()
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = accounts.authenticate_user(username, password)
+
+        if user is None:
+            return show_page(
+                "login",
+                401,
+                username=username,
+                error="Invalid username or password."
+            )
+
+        session.clear()
+        session["user_id"] = user["id"]
+
+        return redirect(url_for("auth.account_page"))
+
+    return show_page(
+        "login",
+        registered=request.args.get("registered") == "1"
+    )
+
+
+@auth_bp.route("/account")
+def account_page():
+    user = get_current_user()
+
+    if user is None:
+        session.clear()
+        return redirect(url_for("auth.login_page"))
+
+    return show_page("account", user=user)
+
+
+@auth_bp.route("/logout", methods=["POST"])
+def logout():
+    require_csrf()
+    session.clear()
+
+    return redirect(url_for("auth.login_page"))

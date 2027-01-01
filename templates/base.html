@@ -52,6 +52,23 @@
    class="nav-link {% if request.blueprint == 'settings' %}active{% endif %}">
     Settings
 </a>
+                {% if session.get("user_id") %}
+
+    <a href="{{ url_for('auth.account_page') }}">
+        My Account
+    </a>
+
+{% else %}
+
+    <a href="{{ url_for('auth.login_page') }}">
+        Login
+    </a>
+
+    <a href="{{ url_for('auth.register_page') }}">
+        Register
+    </a>
+
+{% endif %}
             </nav>
 
         </aside>

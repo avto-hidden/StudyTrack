@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Account | StudyTrack</title>
+
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='auth.css') }}">
+</head>
+
+<body>
+
+<main class="auth-card">
+
+    <a class="brand" href="{{ url_for('home') }}">
+        StudyTrack
+    </a>
+
+    {% if mode == "account" %}
+
+        <div class="avatar">
+            {{ user.username[0]|upper }}
+        </div>
+
+        <h1>Welcome, {{ user.username }}!</h1>
+
+        <p>You are successfully signed in.</p>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button type="submit">Log Out</button>
+
+        </form>
+
+    {% else %}
+
+        {% if mode == "register" %}
+            <h1>Create Account</h1>
+            <p>Start your IELTS preparation journey.</p>
+        {% else %}
+            <h1>Welcome back</h1>
+            <p>Sign in to your StudyTrack account.</p>
+        {% endif %}
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if registered %}
+            <div class="success">
+                Account created successfully. Please sign in.
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <label for="username">Username</label>
+
+            <input id="username"
+                   name="username"
+                   type="text"
+                   autocomplete="username"
+                   value="{{ username|default('') }}"
+                   maxlength="30"
+                   required>
+
+            <label for="password">Password</label>
+
+            <input id="password"
+                   name="password"
+                   type="password"
+                   minlength="12"
+                   maxlength="128"
+                   autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+                   required>
+
+            {% if mode == "register" %}
+
+                <label for="confirm_password">
+                    Confirm password
+                </label>
+
+                <input id="confirm_password"
+                       name="confirm_password"
+                       type="password"
+                       minlength="12"
+                       maxlength="128"
+                       autocomplete="new-password"
+                       required>
+
+                <button type="submit">
+                    Create Account
+                </button>
+
+            {% else %}
+
+                <button type="submit">
+                    Sign In
+                </button>
+
+            {% endif %}
+
+        </form>
+
+        <div class="auth-footer">
+
+            {% if mode == "register" %}
+
+                Already have an account?
+
+                <a href="{{ url_for('auth.login_page') }}">
+                    Sign In
+                </a>
+
+            {% else %}
+
+                Don't have an account?
+
+                <a href="{{ url_for('auth.register_page') }}">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    <a class="back-link" href="{{ url_for('home') }}">
+        Back to local dashboard
+    </a>
+
+</main>
+
+</body>
+</html>

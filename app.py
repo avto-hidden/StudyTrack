@@ -12,6 +12,8 @@ from exports import exports_bp
 
 from settings import settings_bp
 
+from auth import init_auth
+
 from database import (
     init_db,
     save_result,
@@ -24,6 +26,9 @@ from database import (
 )
 
 app = Flask(__name__)
+
+init_auth(app)
+
 app.register_blueprint(planner_bp)
 app.register_blueprint(goals_bp)
 app.register_blueprint(exports_bp)
