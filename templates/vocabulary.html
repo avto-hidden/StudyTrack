@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Vocabulary | StudyTrack{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Vocabulary Trainer</h1>
+    <p>Build your personal English vocabulary.</p>
+</section>
+
+<section class="planner-stats">
+    <article class="score-card">
+        <span>Total words</span>
+        <strong>{{ total }}</strong>
+    </article>
+    <article class="score-card">
+        <span>Learning</span>
+        <strong>{{ learning }}</strong>
+    </article>
+    <article class="score-card">
+        <span>Learned</span>
+        <strong>{{ learned }}</strong>
+    </article>
+</section>
+
+<section class="panel vocabulary-progress">
+    <div class="vocabulary-progress-heading">
+        <h2>Learning progress</h2>
+        <strong>{{ progress }}%</strong>
+    </div>
+    <progress value="{{ progress }}" max="100" aria-label="Learned vocabulary"></progress>
+</section>
+
+<div class="vocabulary-layout">
+    <section class="panel vocabulary-form">
+        <h2>Add a word</h2>
+        <form method="POST" action="{{ url_for('vocabulary.vocabulary_page') }}">
+            {% include "vocabulary_fields.html" %}
+            <button type="submit">Add Word</button>
+        </form>
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+    </section>
+
+    <section class="panel vocabulary-list">
+        <h2>My Vocabulary</h2>
+        <form method="GET" action="{{ url_for('vocabulary.vocabulary_page') }}"
+              class="vocabulary-filter">
+            <div>
+                <label for="q">Search words</label>
+                <input id="q" name="q" type="search" maxlength="100"
+                       placeholder="Search vocabulary" value="{{ query }}">
+            </div>
+            <div>
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    {% for value, title in [("all", "All words"), ("learning", "Learning"), ("learned", "Learned")] %}
+                        {% if status == value %}
+                            <option value="{{ value }}" selected>{{ title }}</option>
+                        {% else %}
+                            <option value="{{ value }}">{{ title }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">Filter</button>
+        </form>
+
+        {% if query or status != "all" %}
+            <a class="vocabulary-reset" href="{{ url_for('vocabulary.vocabulary_page') }}">Clear filters</a>
+        {% endif %}
+
+        {% for word in words %}
+            <article class="vocabulary-card">
+                <div class="vocabulary-card-heading">
+                    <h3>{{ word.word }}</h3>
+                    <span class="vocabulary-badge {% if word.learned %}is-learned{% endif %}">
+                        {{ "Learned" if word.learned else "Learning" }}
+                    </span>
+                </div>
+                <p class="vocabulary-translation">{{ word.translation }}</p>
+                {% if word.example %}
+                    <p class="vocabulary-example">{{ word.example }}</p>
+                {% endif %}
+                <div class="task-actions vocabulary-actions">
+                    <form method="POST" action="{{ url_for('vocabulary.toggle', word_id=word.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                        <button type="submit" class="task-toggle">
+                            {{ "Review again" if word.learned else "Mark learned" }}
+                        </button>
+                    </form>
+                    <a class="edit-link" href="{{ url_for('vocabulary.edit_page', word_id=word.id) }}">Edit</a>
+                    <form method="POST" action="{{ url_for('vocabulary.remove', word_id=word.id) }}"
+                          onsubmit="return confirm('Delete this word?');">
+                        <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                        <button type="submit" class="delete-button">Delete</button>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            {% if total %}
+                <p>No words match your filters.</p>
+            {% else %}
+                <p>No words yet. Add your first word to get started.</p>
+            {% endif %}
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+<input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+
+<label for="word">English word or phrase</label>
+<input id="word" name="word" type="text" maxlength="100"
+       value="{{ values.word }}" placeholder="e.g. resilient" required>
+
+<label for="translation">Translation or meaning</label>
+<input id="translation" name="translation" type="text" maxlength="200"
+       value="{{ values.translation }}" placeholder="e.g. устойчивый" required>
+
+<label for="example">Example sentence (optional)</label>
+<textarea id="example" name="example" maxlength="500" rows="3"
+          placeholder="e.g. She remained resilient during the challenge.">{{ values.example }}</textarea>

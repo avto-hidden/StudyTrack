@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Vocabulary | StudyTrack{% endblock %}
+
+{% block content %}
+<section class="panel edit-panel vocabulary-form">
+    <h1>Edit Word</h1>
+    <form method="POST">
+        {% include "vocabulary_fields.html" %}
+        <button type="submit">Save Changes</button>
+    </form>
+    {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <a class="cancel-link" href="{{ url_for('vocabulary.vocabulary_page') }}">Cancel</a>
+</section>
+{% endblock %}

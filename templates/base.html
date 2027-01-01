@@ -50,6 +50,11 @@
                     Goals
                 </a>
 
+                <a href="{{ url_for('vocabulary.vocabulary_page') }}"
+                   class="nav-link {% if request.blueprint == 'vocabulary' %}active{% endif %}">
+                    Vocabulary
+                </a>
+
                 <a href="{{ url_for('settings.settings_page') }}"
                    class="nav-link {% if request.blueprint == 'settings' %}active{% endif %}">
                     Settings
