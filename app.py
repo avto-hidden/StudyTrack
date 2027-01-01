@@ -13,6 +13,7 @@ from exports import exports_bp
 from settings import settings_bp
 from vocabulary import vocabulary_bp
 from flashcards import flashcards_bp
+from practice_timer import timer_bp
 
 from auth import init_auth, current_user_id
 from accounts import init_accounts
@@ -39,6 +40,7 @@ app.register_blueprint(exports_bp)
 app.register_blueprint(settings_bp)
 app.register_blueprint(vocabulary_bp)
 app.register_blueprint(flashcards_bp)
+app.register_blueprint(timer_bp)
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
 
 init_db()

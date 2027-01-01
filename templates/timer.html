@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Timer | StudyTrack{% endblock %}
+
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='timer.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<section class="intro">
+    <h1>Practice Timer</h1>
+    <p>Track the time you spend preparing for each IELTS skill.</p>
+</section>
+
+<section class="planner-stats timer-statistics">
+    <article class="score-card">
+        <span>Total study time</span>
+        <strong>{{ format_duration(stats.total_seconds) }}</strong>
+    </article>
+    <article class="score-card">
+        <span>Saved sessions</span>
+        <strong>{{ stats.count }}</strong>
+    </article>
+    <article class="score-card">
+        <span>Timer status</span>
+        <strong>
+            {% if not timer %}Ready
+            {% elif timer.running_since is none %}Paused
+            {% else %}Running{% endif %}
+        </strong>
+    </article>
+</section>
+
+<div class="timer-layout">
+    <section class="panel timer-panel">
+        <h2>Study session</h2>
+        {% if timer %}
+            <span class="timer-skill">{{ timer.skill }}</span>
+        {% endif %}
+        <div id="timer-display" class="timer-display"
+             data-elapsed="{{ seconds }}"
+             data-running="{{ 'true' if timer and timer.running_since is not none else 'false' }}"
+             role="timer" aria-label="Elapsed study time">{{ format_duration(seconds) }}</div>
+
+        {% if error %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if not timer %}
+            <form method="POST" action="{{ url_for('timer.start') }}">
+                <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                <label for="skill">IELTS skill</label>
+                <select id="skill" name="skill">
+                    {% for skill in skills %}
+                        <option value="{{ skill }}">{{ skill }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Start Timer</button>
+            </form>
+        {% else %}
+            <div class="timer-controls">
+                {% if timer.running_since is none %}
+                    <form method="POST" action="{{ url_for('timer.resume', timer_id=timer.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                        <button type="submit" class="timer-control-secondary">Resume</button>
+                    </form>
+                {% else %}
+                    <form method="POST" action="{{ url_for('timer.pause', timer_id=timer.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                        <button type="submit" class="timer-control-secondary">Pause</button>
+                    </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('timer.finish', timer_id=timer.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                    <button type="submit" class="timer-save">Finish &amp; Save</button>
+                </form>
+            </div>
+            <form method="POST" action="{{ url_for('timer.cancel', timer_id=timer.id) }}"
+                  onsubmit="return confirm('Discard this unsaved session?');">
+                <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                <button type="submit" class="timer-control-secondary">Cancel Session</button>
+            </form>
+            {% if timer.running_since is not none %}
+                <p class="timer-note">The timer keeps running if you close this page. Pause it when taking a break.</p>
+            {% endif %}
+        {% endif %}
+    </section>
+
+    <section class="panel timer-breakdown">
+        <h2>Time by skill</h2>
+        {% for skill in skills %}
+            <div class="timer-skill-row">
+                <div>
+                    <span>{{ skill }}</span>
+                    <strong>{{ format_duration(stats.by_skill[skill]) }}</strong>
+                </div>
+                <progress value="{{ stats.by_skill[skill] }}" max="{{ stats.total_seconds or 1 }}"
+                          aria-label="{{ skill }} study time"></progress>
+            </div>
+        {% endfor %}
+        <p class="timer-note">Based on your saved sessions.</p>
+    </section>
+</div>
+
+<section class="panel timer-history">
+    <h2>Session history</h2>
+    {% if history %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Skill</th>
+                        <th>Started (UTC)</th>
+                        <th>Duration</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in history %}
+                        <tr>
+                            <td>{{ item.skill }}</td>
+                            <td>{{ format_utc(item.started_at) }}</td>
+                            <td class="highlight">{{ format_duration(item.duration_seconds) }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('timer.remove_session', session_id=item.id) }}"
+                                      class="delete-form" onsubmit="return confirm('Delete this saved session?');">
+                                    <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                                    <button type="submit" class="delete-button">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="timer-note">Showing your latest 20 sessions.</p>
+    {% else %}
+        <p>No practice sessions saved yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -60,6 +60,11 @@
                     Flashcards
                 </a>
 
+                <a href="{{ url_for('timer.timer_page') }}"
+                   class="nav-link {% if request.blueprint == 'timer' %}active{% endif %}">
+                    Practice Timer
+                </a>
+
                 <a href="{{ url_for('settings.settings_page') }}"
                    class="nav-link {% if request.blueprint == 'settings' %}active{% endif %}">
                     Settings
