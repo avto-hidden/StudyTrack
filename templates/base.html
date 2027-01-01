@@ -7,7 +7,7 @@
           content="width=device-width, initial-scale=1">
 
     <title>{% block title %}StudyTrack{% endblock %}</title>
-<script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
@@ -40,36 +40,35 @@
                    class="nav-link {% if request.endpoint == 'analytics_page' %}active{% endif %}">
                     Analytics
                 </a>
-<a href="{{ url_for('planner.study_plan') }}"
-   class="nav-link {% if request.blueprint == 'planner' %}active{% endif %}">
-    Study Planner
-</a>
+                <a href="{{ url_for('planner.study_plan') }}"
+                   class="nav-link {% if request.blueprint == 'planner' %}active{% endif %}">
+                    Study Planner
+                </a>
+
                 <a href="{{ url_for('goals.goals_page') }}"
-   class="nav-link {% if request.blueprint == 'goals' %}active{% endif %}">
-    Goals
-</a>
+                   class="nav-link {% if request.blueprint == 'goals' %}active{% endif %}">
+                    Goals
+                </a>
+
                 <a href="{{ url_for('settings.settings_page') }}"
-   class="nav-link {% if request.blueprint == 'settings' %}active{% endif %}">
-    Settings
-</a>
-                {% if session.get("user_id") %}
+                   class="nav-link {% if request.blueprint == 'settings' %}active{% endif %}">
+                    Settings
+                </a>
 
-    <a href="{{ url_for('auth.account_page') }}">
-        My Account
-    </a>
-
-{% else %}
-
-    <a href="{{ url_for('auth.login_page') }}">
-        Login
-    </a>
-
-    <a href="{{ url_for('auth.register_page') }}">
-        Register
-    </a>
-
-{% endif %}
             </nav>
+
+            {% if current_user %}
+                <div class="sidebar-account">
+                    <a class="nav-link" href="{{ url_for('auth.account_page') }}">
+                        <span class="account-label">My Account</span>
+                        <strong class="account-name">{{ current_user.username }}</strong>
+                    </a>
+                    <form method="POST" action="{{ url_for('auth.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                        <button type="submit" class="sidebar-logout">Log Out</button>
+                    </form>
+                </div>
+            {% endif %}
 
         </aside>
 

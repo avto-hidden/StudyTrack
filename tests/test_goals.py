@@ -1,34 +1,10 @@
-import unittest
-import tempfile
-
-from pathlib import Path
-from unittest.mock import patch
 from datetime import date, timedelta
-
-from app import app
-from goals import get_goals
 import database
+from learning_data import get_goals
+from tests.support import AuthenticatedTestCase
 
 
-class GoalsTests(unittest.TestCase):
-
-    def setUp(self):
-
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp_dir.cleanup)
-
-        self.db_patch = patch.object(
-            database,
-            "DB_PATH",
-            Path(self.temp_dir.name) / "test.db"
-        )
-
-        self.db_patch.start()
-        self.addCleanup(self.db_patch.stop)
-
-        database.init_db()
-
-        self.client = app.test_client()
+class GoalsTests(AuthenticatedTestCase):
 
     def post_goals(self, **changes):
 
@@ -45,7 +21,7 @@ class GoalsTests(unittest.TestCase):
 
         data.update(changes)
 
-        return self.client.post("/goals", data=data)
+        return self.post("/goals", data=data)
 
     def test_goals_page(self):
 
@@ -53,18 +29,18 @@ class GoalsTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"IELTS Goals", response.data)
-        self.assertEqual(get_goals()["target"], 8.0)
+        self.assertEqual(get_goals(self.user_id)["target"], 8.0)
 
     def test_save_goals(self):
 
         response = self.post_goals()
-        goals = get_goals()
+        goals = get_goals(self.user_id)
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(goals["target"], 7.5)
         self.assertEqual(goals["listening"], 8.0)
         self.assertEqual(goals["writing"], 7.0)
-        self.assertEqual(database.get_target(), 7.5)
+        self.assertEqual(database.get_target(self.user_id), 7.5)
 
     def test_invalid_goals(self):
 
@@ -78,23 +54,23 @@ class GoalsTests(unittest.TestCase):
                 response = self.post_goals(**changes)
 
                 self.assertEqual(response.status_code, 400)
-                self.assertEqual(database.get_target(), 8.0)
+                self.assertEqual(database.get_target(self.user_id), 8.0)
 
     def test_dashboard_target_sync(self):
 
         self.post_goals()
 
-        self.client.post("/target", data={
+        self.post("/target", data={
             "target": "8.5"
         })
 
-        self.assertEqual(get_goals()["target"], 8.5)
+        self.assertEqual(get_goals(self.user_id)["target"], 8.5)
 
     def test_skill_progress(self):
 
         self.post_goals()
 
-        database.save_result([8, 6, 7, 7], 7.0)
+        database.save_result([8, 6, 7, 7], 7.0, user_id=self.user_id)
 
         response = self.client.get("/goals")
 
@@ -107,4 +83,4 @@ class GoalsTests(unittest.TestCase):
         self.post_goals()
         self.post_goals(exam_date="")
 
-        self.assertEqual(get_goals()["exam_date"], "")
+        self.assertEqual(get_goals(self.user_id)["exam_date"], "")

@@ -4,6 +4,7 @@ from io import StringIO
 from flask import Blueprint, Response
 
 import database
+from auth import current_user_id
 
 
 exports_bp = Blueprint("exports", __name__)
@@ -12,7 +13,7 @@ exports_bp = Blueprint("exports", __name__)
 @exports_bp.route("/results/export", methods=["GET"])
 def export_results():
 
-    results = database.get_results()
+    results = database.get_results(current_user_id())
 
     output = StringIO(newline="")
     writer = csv.writer(output)

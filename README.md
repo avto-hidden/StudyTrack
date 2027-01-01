@@ -5,10 +5,13 @@ A Flask web application for tracking IELTS practice scores.
 
 ## Features
 
-- Enter Listening, Reading, Writing and Speaking scores
-- Calculate the overall IELTS band score
-- Save results in SQLite
-- View previous practice results
+- Private user accounts, registration, login and logout
+- Personal IELTS practice dashboard and interactive progress charts
+- Add, edit and delete practice results; export your own history as CSV
+- Smart analytics, individual skill goals and an exam countdown
+- Personal study planner with task completion tracking
+- Dark and light themes
+- Password hashing, session-based access checks and CSRF protection for forms
 
 ## Technologies
 
@@ -53,9 +56,35 @@ python app.py
 
 Open http://127.0.0.1:5000 in your browser.
 
-## Future Improvements
+## Testing
 
-- Progress charts
-- Score targets
-- Automated tests
-- CSV export
+Run the automated test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Tests use temporary databases and cover authentication, result management,
+personal goals, planning, CSV export and cross-account access restrictions.
+
+## Updating from the earlier local version
+
+Back up `studytrack.db` before updating. Older anonymous practice records and
+legacy planner/goal tables are retained but are not automatically assigned to
+any user. Sign in to start a personal workspace. Keep the database and backup
+files out of Git.
+
+## Development status
+
+StudyTrack runs locally for development. Before deploying publicly, configure
+a persistent secret through `STUDYTRACK_SECRET_KEY`, HTTPS and secure cookies,
+rate limits for authentication, and production hosting. The development server
+is bound to localhost. Without a configured secret, restarting the server
+invalidates existing sessions.
+
+## Roadmap
+
+- Vocabulary training and flashcards
+- Practice timer
+- Mobile usability improvements
+- Production deployment

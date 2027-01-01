@@ -15,6 +15,7 @@
 
     <form method="POST"
           action="{{ url_for('results_page') }}">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
 
         <div class="result-form-grid">
 
@@ -103,6 +104,7 @@
                                   method="POST"
                                   action="{{ url_for('remove_result', result_id=result.id) }}"
                                   onsubmit="return confirm('Delete this practice result?');">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
 
                                 <button type="submit"
                                         class="delete-button">

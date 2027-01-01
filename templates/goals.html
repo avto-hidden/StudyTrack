@@ -69,6 +69,7 @@
         <h2>Set Your Goals</h2>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
 
             <label for="target">Target Overall</label>
 

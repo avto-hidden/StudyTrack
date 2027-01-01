@@ -723,3 +723,40 @@ html[data-theme="light"] .cancel-link {
         grid-template-columns: 1fr;
     }
 }
+/* Signed-in workspace account controls */
+.sidebar-account {
+    margin-top: 28px;
+    border-top: 1px solid #33465f;
+    padding-top: 16px;
+}
+
+.account-label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.account-name {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-logout {
+    margin-top: 8px;
+    background: transparent;
+    border: 1px solid #41536b;
+    color: inherit;
+}
+
+.sidebar-logout:hover {
+    background: #29394f;
+}
+
+html[data-theme="light"] .sidebar-account,
+html[data-theme="light"] .sidebar-logout {
+    border-color: #dbe3ef;
+}
+
+html[data-theme="light"] .sidebar-logout:hover {
+    background: #e2e8f0;
+}

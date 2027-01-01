@@ -1,30 +1,8 @@
 import unittest
-import tempfile
-from pathlib import Path
-from unittest.mock import patch
-
-import database
-from app import app
+from tests.support import AuthenticatedTestCase
 
 
-class SettingsTests(unittest.TestCase):
-
-    def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp_dir.cleanup)
-
-        db_path = Path(self.temp_dir.name) / "test.db"
-
-        self.patcher = patch.object(
-            database, "DB_PATH", db_path
-        )
-
-        self.patcher.start()
-        self.addCleanup(self.patcher.stop)
-
-        database.init_db()
-
-        self.client = app.test_client()
+class SettingsTests(AuthenticatedTestCase):
 
     def test_settings_page(self):
         response = self.client.get("/settings")

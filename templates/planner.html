@@ -48,6 +48,7 @@
         <h2>Add Task</h2>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
 
             <label for="title">Task name</label>
 
@@ -129,6 +130,7 @@
 
                     <form method="POST"
                           action="{{ url_for('planner.toggle_task', task_id=task.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
 
                         <button type="submit" class="task-toggle">
 
@@ -145,6 +147,7 @@
                     <form method="POST"
                           action="{{ url_for('planner.remove_task', task_id=task.id) }}"
                           onsubmit="return confirm('Delete this task?');">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
 
                         <button type="submit" class="delete-button">
                             Delete

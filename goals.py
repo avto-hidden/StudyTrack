@@ -1,6 +1,4 @@
-import sqlite3
 from datetime import date
-from contextlib import closing
 
 from flask import (
     Blueprint, render_template, request,
@@ -8,83 +6,13 @@ from flask import (
 )
 
 import database
+import learning_data
+from auth import current_user_id
 
 
 goals_bp = Blueprint("goals", __name__)
 
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
-
-
-@goals_bp.before_request
-def init_goals():
-
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS goal_details (
-                id INTEGER PRIMARY KEY CHECK(id = 1),
-                exam_date TEXT NOT NULL,
-                listening REAL NOT NULL,
-                reading REAL NOT NULL,
-                writing REAL NOT NULL,
-                speaking REAL NOT NULL
-            )
-        """)
-
-        conn.execute("""
-            INSERT OR IGNORE INTO goal_details
-            (id, exam_date, listening, reading, writing, speaking)
-            SELECT 1, '', target, target, target, target
-            FROM settings WHERE id = 1
-        """)
-
-        conn.commit()
-
-
-def get_goals():
-
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-
-        conn.row_factory = sqlite3.Row
-
-        result = conn.execute("""
-            SELECT
-                settings.target,
-                goal_details.exam_date,
-                goal_details.listening,
-                goal_details.reading,
-                goal_details.writing,
-                goal_details.speaking
-            FROM settings
-            JOIN goal_details
-                ON settings.id = goal_details.id
-            WHERE settings.id = 1
-        """).fetchone()
-
-        return dict(result)
-
-
-def save_goals(target, exam_date, skill_targets):
-
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-
-        conn.execute("""
-            UPDATE settings
-            SET target = ?
-            WHERE id = 1
-        """, (target,))
-
-        conn.execute("""
-            UPDATE goal_details
-            SET exam_date = ?,
-                listening = ?,
-                reading = ?,
-                writing = ?,
-                speaking = ?
-            WHERE id = 1
-        """, (exam_date, *skill_targets))
-
-        conn.commit()
 
 
 def validate_band(value):
@@ -100,7 +28,7 @@ def validate_band(value):
 @goals_bp.route("/goals", methods=["GET", "POST"])
 def goals_page():
 
-    saved = get_goals()
+    saved = learning_data.get_goals(current_user_id())
     values = saved.copy()
     error = None
 
@@ -128,11 +56,13 @@ def goals_page():
             error = "Please enter valid targets and exam date."
 
         else:
-            save_goals(target, exam_date, skill_targets)
+            learning_data.save_goals(
+                current_user_id(), target, exam_date, *skill_targets
+            )
 
             return redirect(url_for("goals.goals_page"))
 
-    results = database.get_results()
+    results = database.get_results(current_user_id())
 
     latest = results[0] if results else None
 

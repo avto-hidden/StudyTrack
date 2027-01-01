@@ -12,7 +12,9 @@ from exports import exports_bp
 
 from settings import settings_bp
 
-from auth import init_auth
+from auth import init_auth, current_user_id
+from accounts import init_accounts
+from learning_data import init_learning_data
 
 from database import (
     init_db,
@@ -36,6 +38,8 @@ app.register_blueprint(settings_bp)
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
 
 init_db()
+init_accounts()
+init_learning_data()
 
 
 def read_scores(form):
@@ -54,8 +58,8 @@ def read_scores(form):
 
 
 def dashboard(error=None, target_error=None):
-    results = get_results()
-    target = get_target()
+    results = get_results(current_user_id())
+    target = get_target(current_user_id())
 
     remaining = None
 
@@ -97,7 +101,7 @@ def home():
     if request.method == "POST":
         try:
             scores, overall = read_scores(request.form)
-            save_result(scores, overall)
+            save_result(scores, overall, user_id=current_user_id())
             return redirect(url_for("home"))
 
         except (ValueError, KeyError):
@@ -115,7 +119,7 @@ def results_page():
     if request.method == "POST":
         try:
             scores, overall = read_scores(request.form)
-            save_result(scores, overall)
+            save_result(scores, overall, user_id=current_user_id())
 
             return redirect(url_for("results_page"))
 
@@ -125,7 +129,7 @@ def results_page():
     return render_template(
         "results.html",
         skills=SKILLS,
-        results=get_results(),
+        results=get_results(current_user_id()),
         error=error
     )
 
@@ -134,7 +138,7 @@ def results_page():
 def analytics_page():
     return render_template(
         "analytics_page.html",
-        analytics=analyze_results(get_results())
+        analytics=analyze_results(get_results(current_user_id()))
     )
 
 
@@ -146,7 +150,7 @@ def update_target():
         if not 1 <= target <= 9 or target * 2 % 1 != 0:
             raise ValueError
 
-        save_target(target)
+        save_target(target, user_id=current_user_id())
 
     except (ValueError, KeyError):
         return dashboard(
@@ -158,7 +162,7 @@ def update_target():
 
 @app.route("/results/<int:result_id>/delete", methods=["POST"])
 def remove_result(result_id):
-    if not delete_result(result_id):
+    if not delete_result(result_id, user_id=current_user_id()):
         abort(404)
 
     return redirect(url_for("results_page"))
@@ -166,7 +170,7 @@ def remove_result(result_id):
 
 @app.route("/results/<int:result_id>/edit", methods=["GET", "POST"])
 def edit_result(result_id):
-    result = get_result(result_id)
+    result = get_result(result_id, user_id=current_user_id())
 
     if result is None:
         abort(404)
@@ -183,7 +187,7 @@ def edit_result(result_id):
         try:
             scores, overall = read_scores(request.form)
 
-            if not update_result(result_id, scores, overall):
+            if not update_result(result_id, scores, overall, user_id=current_user_id()):
                 abort(404)
 
             return redirect(url_for("results_page"))
@@ -207,4 +211,4 @@ def edit_result(result_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", debug=False)

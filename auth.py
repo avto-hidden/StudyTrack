@@ -9,7 +9,8 @@ from flask import (
     redirect,
     url_for,
     session,
-    abort
+    abort,
+    g
 )
 
 import accounts
@@ -29,6 +30,40 @@ def init_auth(app):
     )
 
     app.register_blueprint(auth_bp)
+    app.before_request(protect_workspace)
+    app.after_request(prevent_caching)
+    app.context_processor(workspace_context)
+
+
+def protect_workspace():
+    # Unknown URLs keep their normal 404/405 responses.
+    if request.endpoint is None or request.endpoint == "static":
+        return None
+
+    if request.endpoint in {"auth.login_page", "auth.register_page"}:
+        return None
+
+    user = get_current_user()
+    if user is None:
+        session.clear()
+        return redirect(url_for("auth.login_page"))
+
+    g.user = user
+
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        require_csrf()
+
+
+def current_user_id():
+    # No anonymous or legacy fallback: protected routes must have a user.
+    return g.user["id"]
+
+
+def workspace_context():
+    return {
+        "current_user": g.get("user"),
+        "form_csrf_token": get_csrf_token
+    }
 
 
 @auth_bp.before_request
@@ -36,16 +71,16 @@ def prepare_accounts():
     accounts.init_accounts()
 
 
-@auth_bp.after_request
 def prevent_caching(response):
-    response.headers["Cache-Control"] = "no-store"
+    if request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 
 def get_current_user():
     user_id = session.get("user_id")
 
-    if not user_id:
+    if type(user_id) is not int or user_id <= 0:
         return None
 
     return accounts.get_user(user_id)
@@ -81,7 +116,7 @@ def show_page(mode, status=200, **context):
 def register_page():
 
     if get_current_user():
-        return redirect(url_for("auth.account_page"))
+        return redirect(url_for("home"))
 
     if request.method == "POST":
         require_csrf()
@@ -120,7 +155,7 @@ def register_page():
 def login_page():
 
     if get_current_user():
-        return redirect(url_for("auth.account_page"))
+        return redirect(url_for("home"))
 
     if request.method == "POST":
         require_csrf()
@@ -141,7 +176,7 @@ def login_page():
         session.clear()
         session["user_id"] = user["id"]
 
-        return redirect(url_for("auth.account_page"))
+        return redirect(url_for("home"))
 
     return show_page(
         "login",
@@ -151,18 +186,11 @@ def login_page():
 
 @auth_bp.route("/account")
 def account_page():
-    user = get_current_user()
-
-    if user is None:
-        session.clear()
-        return redirect(url_for("auth.login_page"))
-
-    return show_page("account", user=user)
+    return show_page("account", user=g.user)
 
 
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
-    require_csrf()
     session.clear()
 
     return redirect(url_for("auth.login_page"))

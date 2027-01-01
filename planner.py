@@ -1,57 +1,17 @@
-import sqlite3
 from datetime import date
-from contextlib import closing
 
 from flask import (
     Blueprint, render_template, request,
     redirect, url_for, abort
 )
 
-import database
+import learning_data
+from auth import current_user_id
 
 
 planner_bp = Blueprint("planner", __name__)
 
 SKILLS = ["Listening", "Reading", "Writing", "Speaking"]
-
-
-@planner_bp.before_request
-def init_planner():
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS tasks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                skill TEXT NOT NULL,
-                due_date TEXT NOT NULL,
-                duration INTEGER NOT NULL CHECK(duration BETWEEN 5 AND 180),
-                completed INTEGER DEFAULT 0 NOT NULL
-                    CHECK(completed IN (0, 1))
-            )
-        """)
-
-        conn.commit()
-
-
-def get_tasks():
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-        conn.row_factory = sqlite3.Row
-
-        return conn.execute("""
-            SELECT * FROM tasks
-            ORDER BY completed ASC, due_date ASC, id DESC
-        """).fetchall()
-
-
-def create_task(title, skill, due_date, duration):
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-        conn.execute("""
-            INSERT INTO tasks
-            (title, skill, due_date, duration)
-            VALUES (?, ?, ?, ?)
-        """, (title, skill, due_date, duration))
-
-        conn.commit()
 
 
 @planner_bp.route("/planner", methods=["GET", "POST"])
@@ -93,13 +53,15 @@ def study_plan():
             error = "Please enter valid task information."
 
         else:
-            create_task(title, skill, due_date, duration)
+            learning_data.create_task(
+                current_user_id(), title, skill, due_date, duration
+            )
 
             return redirect(
                 url_for("planner.study_plan")
             )
 
-    tasks = get_tasks()
+    tasks = learning_data.get_tasks(current_user_id())
 
     total = len(tasks)
     completed = sum(task["completed"] for task in tasks)
@@ -130,19 +92,8 @@ def study_plan():
     methods=["POST"]
 )
 def toggle_task(task_id):
-
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-
-        cursor = conn.execute("""
-            UPDATE tasks
-            SET completed = 1 - completed
-            WHERE id = ?
-        """, (task_id,))
-
-        conn.commit()
-
-        if cursor.rowcount == 0:
-            abort(404)
+    if not learning_data.toggle_task(current_user_id(), task_id):
+        abort(404)
 
     return redirect(url_for("planner.study_plan"))
 
@@ -152,16 +103,7 @@ def toggle_task(task_id):
     methods=["POST"]
 )
 def remove_task(task_id):
-
-    with closing(sqlite3.connect(database.DB_PATH)) as conn:
-
-        cursor = conn.execute("""
-            DELETE FROM tasks WHERE id = ?
-        """, (task_id,))
-
-        conn.commit()
-
-        if cursor.rowcount == 0:
-            abort(404)
+    if not learning_data.delete_task(current_user_id(), task_id):
+        abort(404)
 
     return redirect(url_for("planner.study_plan"))

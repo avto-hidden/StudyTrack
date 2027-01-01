@@ -1,31 +1,8 @@
-import unittest
-import tempfile
-
-from pathlib import Path
-from unittest.mock import patch
-
-from app import app
 import database
+from tests.support import AuthenticatedTestCase
 
 
-class NavigationTests(unittest.TestCase):
-
-    def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp_dir.cleanup)
-
-        self.db_patch = patch.object(
-            database,
-            "DB_PATH",
-            Path(self.temp_dir.name) / "test.db"
-        )
-
-        self.db_patch.start()
-        self.addCleanup(self.db_patch.stop)
-
-        database.init_db()
-
-        self.client = app.test_client()
+class NavigationTests(AuthenticatedTestCase):
 
     def test_navigation_links(self):
         for page in ["/", "/results", "/analytics"]:
@@ -36,7 +13,7 @@ class NavigationTests(unittest.TestCase):
             self.assertIn(b'href="/analytics"', response.data)
 
     def test_results_page(self):
-        database.save_result([7, 7, 7, 7], 7.0)
+        database.save_result([7, 7, 7, 7], 7.0, user_id=self.user_id)
 
         response = self.client.get("/results")
 
@@ -46,7 +23,7 @@ class NavigationTests(unittest.TestCase):
         self.assertIn(b"Delete", response.data)
 
     def test_analytics_page(self):
-        database.save_result([7, 6, 7.5, 7], 7.0)
+        database.save_result([7, 6, 7.5, 7], 7.0, user_id=self.user_id)
 
         response = self.client.get("/analytics")
 
@@ -64,7 +41,7 @@ class NavigationTests(unittest.TestCase):
         )
 
     def test_save_from_results_page(self):
-        response = self.client.post(
+        response = self.post(
             "/results",
             data={
                 "Listening": "8",
@@ -76,12 +53,12 @@ class NavigationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
-            database.get_results()[0]["overall"],
+            database.get_results(self.user_id)[0]["overall"],
             8.0
         )
 
     def test_invalid_score_from_results_page(self):
-        response = self.client.post(
+        response = self.post(
             "/results",
             data={
                 "Listening": "8",
@@ -93,4 +70,4 @@ class NavigationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Enter valid scores", response.data)
-        self.assertEqual(len(database.get_results()), 0)
+        self.assertEqual(len(database.get_results(self.user_id)), 0)

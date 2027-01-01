@@ -1,34 +1,10 @@
-import unittest
-import tempfile
 import csv
-
 from io import StringIO
-from pathlib import Path
-from unittest.mock import patch
-
-from app import app
 import database
+from tests.support import AuthenticatedTestCase
 
 
-class ExportTests(unittest.TestCase):
-
-    def setUp(self):
-
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp_dir.cleanup)
-
-        self.db_patch = patch.object(
-            database,
-            "DB_PATH",
-            Path(self.temp_dir.name) / "test.db"
-        )
-
-        self.db_patch.start()
-        self.addCleanup(self.db_patch.stop)
-
-        database.init_db()
-
-        self.client = app.test_client()
+class ExportTests(AuthenticatedTestCase):
 
     def test_export_response(self):
 
@@ -48,7 +24,7 @@ class ExportTests(unittest.TestCase):
 
     def test_export_results(self):
 
-        database.save_result([8, 8, 7.5, 7.5], 8.0)
+        database.save_result([8, 8, 7.5, 7.5], 8.0, user_id=self.user_id)
 
         response = self.client.get("/results/export")
 
