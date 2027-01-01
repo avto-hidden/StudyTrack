@@ -14,6 +14,7 @@ A Flask web application for tracking IELTS practice scores.
 - Flashcard review rounds with answer reveal and persistent learned-word status
 - Server-side practice stopwatch, pause/resume, saved sessions and time by IELTS skill
 - Versioned REST API with JSON result management, account isolation and pagination
+- Responsive desktop, tablet and mobile layouts with collapsible keyboard-accessible navigation
 - Dark and light themes
 - Password hashing, session-based access checks and CSRF protection for forms
 
@@ -70,6 +71,14 @@ python -m unittest discover -s tests -v
 
 Tests use temporary databases and cover authentication, result management,
 personal goals, planning, CSV export and cross-account access restrictions.
+
+## Responsive layout
+
+The workspace adapts at 1024 px and uses a compact expandable Menu on tablets
+and phones. Keyboard users can open it with Enter or Space and close it with
+Escape. Navigation stays available when JavaScript is disabled. Wide tables
+scroll inside their own region instead of widening the page. Try 320, 390,
+768 and 1440 px in browser device mode with both themes.
 
 ## REST API (v1)
 

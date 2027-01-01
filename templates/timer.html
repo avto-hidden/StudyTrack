@@ -105,7 +105,8 @@
 <section class="panel timer-history">
     <h2>Session history</h2>
     {% if history %}
-        <div class="table-wrap">
+        <p class="table-scroll-hint">Scroll horizontally to see all columns if needed.</p>
+        <div class="table-wrap" role="region" aria-label="Saved sessions table" tabindex="0">
             <table>
                 <thead>
                     <tr>

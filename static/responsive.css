@@ -1,0 +1,425 @@
+/* Responsive layout and accessible navigation, loaded after the page CSS. */
+[hidden] {
+    display: none !important;
+}
+
+.skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    padding: 12px 18px;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    transform: translateY(-150%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+:where(a, button, select, textarea, .table-wrap):focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+html[data-theme="light"] :where(a, button, select, textarea, .table-wrap):focus-visible {
+    outline-color: #1d4ed8;
+}
+
+.dashboard:focus {
+    outline: none;
+}
+
+.sidebar-header {
+    min-width: 0;
+}
+
+.menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 14px;
+    background: transparent;
+    color: inherit;
+    border: 1px solid #475569;
+    font-weight: 600;
+}
+
+.menu-toggle:hover {
+    background: #29394f;
+}
+
+.menu-icon {
+    display: inline-block;
+    width: 16px;
+    height: 12px;
+    border-top: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    position: relative;
+}
+
+.menu-icon::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    border-top: 2px solid currentColor;
+}
+
+html[data-theme="light"] .menu-toggle {
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .menu-toggle:hover {
+    background: #e2e8f0;
+}
+
+/* Allow grid children and long user-entered values to shrink and wrap. */
+.dashboard,
+.dashboard .panel,
+.dashboard .score-card,
+.dashboard form,
+.dashboard .table-wrap,
+.dashboard .overview > div,
+.dashboard .vocabulary-card-heading > *,
+.dashboard .theme-choice > div {
+    min-width: 0;
+}
+
+.dashboard,
+.auth-card {
+    overflow-wrap: anywhere;
+}
+
+input, select, textarea {
+    max-width: 100%;
+    min-width: 0;
+}
+
+input[type="date"] {
+    min-inline-size: 0;
+}
+
+.dashboard .content-grid,
+.dashboard .goals-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+}
+
+.dashboard .planner-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+
+.dashboard {
+    margin: 0 auto;
+    align-self: start;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: clamp(280px, 36vw, 400px);
+}
+
+.chart-container canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+}
+
+.table-scroll-hint {
+    display: none;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.api-code {
+    max-width: 100%;
+}
+
+.target-form {
+    flex-wrap: wrap;
+}
+
+/* Desktop sidebar remains intact; only narrow workspaces are rearranged. */
+@media (min-width: 1025px) and (max-width: 1200px) {
+    .analytics .score-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard .vocabulary-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        overflow: visible;
+        padding: 16px 24px;
+        border-right: none;
+        border-bottom: 1px solid #29394f;
+    }
+
+    .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .sidebar-brand {
+        margin: 0;
+        font-size: 24px;
+    }
+
+    .sidebar-nav {
+        margin-top: 16px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .sidebar-account {
+        margin-top: 16px;
+        padding-top: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .sidebar-logout {
+        width: auto;
+        margin: 0;
+    }
+
+    .dashboard {
+        margin: 0 auto;
+        padding: 28px 24px;
+    }
+
+    .dashboard .overview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dashboard .content-grid,
+    .dashboard .planner-layout,
+    .dashboard .goals-layout,
+    .dashboard .vocabulary-layout,
+    .dashboard .timer-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .table-scroll-hint {
+        display: block;
+    }
+
+    .nav-link,
+    .sidebar-logout,
+    .dashboard button,
+    .dashboard .primary-link,
+    .dashboard .edit-link,
+    .dashboard .export-link,
+    .dashboard .cancel-link,
+    .dashboard .vocabulary-reset {
+        min-height: 44px;
+    }
+
+    .dashboard .primary-link,
+    .dashboard .edit-link,
+    .dashboard .export-link,
+    .dashboard .cancel-link,
+    .dashboard .vocabulary-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar .nav-link {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 10px 12px;
+    }
+}
+
+@media (max-width: 760px) {
+    .sidebar {
+        padding: 12px 16px;
+    }
+
+    .sidebar-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard {
+        padding: 20px 16px 32px;
+    }
+
+    .dashboard h1 {
+        font-size: 28px;
+        line-height: 1.2;
+    }
+
+    .dashboard h2 {
+        font-size: 20px;
+    }
+
+    .dashboard .overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard .overview > div + div {
+        padding-top: 14px;
+        border-top: 1px solid #47556955;
+    }
+
+    .analytics .score-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard .planner-stats {
+        gap: 10px;
+    }
+
+    .dashboard .score-card strong,
+    .dashboard .overview strong {
+        font-size: 26px;
+    }
+
+    .dashboard .timer-statistics strong,
+    .dashboard .analytics .score-card strong {
+        font-size: 22px;
+    }
+
+    .dashboard .chart-container {
+        height: 320px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sidebar-brand {
+        font-size: 22px;
+    }
+
+    .sidebar-account {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar-logout {
+        width: 100%;
+    }
+
+    .dashboard {
+        padding: 20px 12px 28px;
+    }
+
+    .dashboard .intro {
+        margin-bottom: 18px;
+    }
+
+    .dashboard .panel,
+    .dashboard .score-card {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .dashboard .score-grid {
+        gap: 10px;
+    }
+
+    .dashboard .score-card {
+        gap: 8px;
+    }
+
+    .dashboard .score-card span {
+        font-size: 14px;
+    }
+
+    .dashboard .analytics .score-card strong {
+        font-size: 19px;
+    }
+
+    .dashboard .vocabulary-card-heading,
+    .dashboard .vocabulary-progress-heading,
+    .dashboard .flashcard-progress-label {
+        flex-wrap: wrap;
+    }
+
+    .dashboard .vocabulary-filter button {
+        width: 100%;
+    }
+
+    .dashboard .task-actions {
+        align-items: stretch;
+    }
+
+    .dashboard .task-actions form {
+        flex: 1 1 auto;
+    }
+
+    .dashboard .task-actions :is(button, .task-toggle) {
+        width: 100%;
+    }
+
+    .dashboard .flashcard-face {
+        padding: 24px 12px;
+        min-height: 180px;
+    }
+
+    .dashboard .flashcard-face h2 {
+        font-size: 28px;
+    }
+
+    .dashboard .timer-display {
+        font-size: clamp(32px, 12vw, 48px);
+    }
+
+    .dashboard .chart-container {
+        height: 300px;
+    }
+
+    .dashboard .api-code {
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    body.auth-page {
+        padding: 16px;
+    }
+
+    .auth-card {
+        padding: 24px 18px;
+        border-radius: 16px;
+    }
+
+    .auth-card .brand,
+    .auth-card p {
+        margin-bottom: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-link {
+        transition: none;
+    }
+}

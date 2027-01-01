@@ -11,83 +11,94 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='responsive.css') }}">
+    <script defer src="{{ url_for('static', filename='navigation.js') }}"></script>
+
     {% block scripts %}{% endblock %}
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
     <div class="app-shell">
 
         <aside class="sidebar">
 
-            <a class="sidebar-brand" href="{{ url_for('home') }}">
-                StudyTrack
-            </a>
+            <div class="sidebar-header">
+                <a class="sidebar-brand" href="{{ url_for('home') }}">StudyTrack</a>
+                <button class="menu-toggle" id="menu-toggle" type="button"
+                        aria-controls="workspace-navigation" aria-expanded="false" hidden>
+                    <span class="menu-icon" aria-hidden="true"></span>
+                    Menu
+                </button>
+            </div>
 
-            <nav class="sidebar-nav">
+            <div id="workspace-navigation">
+                <nav class="sidebar-nav" aria-label="Workspace navigation">
 
-                <a href="{{ url_for('home') }}"
-                   class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
-                    Dashboard
-                </a>
-
-                <a href="{{ url_for('results_page') }}"
-                   class="nav-link {% if request.endpoint in ['results_page', 'edit_result'] %}active{% endif %}">
-                    Results
-                </a>
-
-                <a href="{{ url_for('analytics_page') }}"
-                   class="nav-link {% if request.endpoint == 'analytics_page' %}active{% endif %}">
-                    Analytics
-                </a>
-                <a href="{{ url_for('planner.study_plan') }}"
-                   class="nav-link {% if request.blueprint == 'planner' %}active{% endif %}">
-                    Study Planner
-                </a>
-
-                <a href="{{ url_for('goals.goals_page') }}"
-                   class="nav-link {% if request.blueprint == 'goals' %}active{% endif %}">
-                    Goals
-                </a>
-
-                <a href="{{ url_for('vocabulary.vocabulary_page') }}"
-                   class="nav-link {% if request.blueprint == 'vocabulary' %}active{% endif %}">
-                    Vocabulary
-                </a>
-
-                <a href="{{ url_for('flashcards.flashcards_page') }}"
-                   class="nav-link {% if request.blueprint == 'flashcards' %}active{% endif %}">
-                    Flashcards
-                </a>
-
-                <a href="{{ url_for('timer.timer_page') }}"
-                   class="nav-link {% if request.blueprint == 'timer' %}active{% endif %}">
-                    Practice Timer
-                </a>
-
-                <a href="{{ url_for('settings.settings_page') }}"
-                   class="nav-link {% if request.blueprint == 'settings' %}active{% endif %}">
-                    Settings
-                </a>
-
-            </nav>
-
-            {% if current_user %}
-                <div class="sidebar-account">
-                    <a class="nav-link" href="{{ url_for('auth.account_page') }}">
-                        <span class="account-label">My Account</span>
-                        <strong class="account-name">{{ current_user.username }}</strong>
+                    <a href="{{ url_for('home') }}"
+                       class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>
+                        Dashboard
                     </a>
-                    <form method="POST" action="{{ url_for('auth.logout') }}">
-                        <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
-                        <button type="submit" class="sidebar-logout">Log Out</button>
-                    </form>
-                </div>
-            {% endif %}
+
+                    <a href="{{ url_for('results_page') }}"
+                       class="nav-link {% if request.endpoint in ['results_page', 'edit_result'] %}active{% endif %}"{% if request.endpoint == 'results_page' %} aria-current="page"{% endif %}>
+                        Results
+                    </a>
+
+                    <a href="{{ url_for('analytics_page') }}"
+                       class="nav-link {% if request.endpoint == 'analytics_page' %}active{% endif %}"{% if request.endpoint == 'analytics_page' %} aria-current="page"{% endif %}>
+                        Analytics
+                    </a>
+                    <a href="{{ url_for('planner.study_plan') }}"
+                       class="nav-link {% if request.blueprint == 'planner' %}active{% endif %}"{% if request.endpoint == 'planner.study_plan' %} aria-current="page"{% endif %}>
+                        Study Planner
+                    </a>
+
+                    <a href="{{ url_for('goals.goals_page') }}"
+                       class="nav-link {% if request.blueprint == 'goals' %}active{% endif %}"{% if request.endpoint == 'goals.goals_page' %} aria-current="page"{% endif %}>
+                        Goals
+                    </a>
+
+                    <a href="{{ url_for('vocabulary.vocabulary_page') }}"
+                       class="nav-link {% if request.blueprint == 'vocabulary' %}active{% endif %}"{% if request.endpoint == 'vocabulary.vocabulary_page' %} aria-current="page"{% endif %}>
+                        Vocabulary
+                    </a>
+
+                    <a href="{{ url_for('flashcards.flashcards_page') }}"
+                       class="nav-link {% if request.blueprint == 'flashcards' %}active{% endif %}"{% if request.endpoint == 'flashcards.flashcards_page' %} aria-current="page"{% endif %}>
+                        Flashcards
+                    </a>
+
+                    <a href="{{ url_for('timer.timer_page') }}"
+                       class="nav-link {% if request.blueprint == 'timer' %}active{% endif %}"{% if request.endpoint == 'timer.timer_page' %} aria-current="page"{% endif %}>
+                        Practice Timer
+                    </a>
+
+                    <a href="{{ url_for('settings.settings_page') }}"
+                       class="nav-link {% if request.blueprint in ['settings', 'api_docs'] %}active{% endif %}"{% if request.endpoint == 'settings.settings_page' %} aria-current="page"{% endif %}>
+                        Settings
+                    </a>
+
+                </nav>
+
+                {% if current_user %}
+                    <div class="sidebar-account">
+                        <a class="nav-link" href="{{ url_for('auth.account_page') }}">
+                            <span class="account-label">My Account</span>
+                            <strong class="account-name">{{ current_user.username }}</strong>
+                        </a>
+                        <form method="POST" action="{{ url_for('auth.logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ form_csrf_token() }}">
+                            <button type="submit" class="sidebar-logout">Log Out</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
 
         </aside>
 
-        <main class="dashboard">
+        <main class="dashboard" id="main-content" tabindex="-1">
 
             {% block content %}{% endblock %}
 
